@@ -5,6 +5,12 @@
     touch-action: none;
 }
 
+input {
+    user-select: text;
+    -webkit-user-select: text;
+    touch-action: auto;
+}
+
 html,
 body {
     margin: 0;
@@ -12,7 +18,7 @@ body {
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background-color: #070d19;
+    background-color: #050a14;
     font-family: 'Inter', sans-serif;
     color: #f8fafc;
 }
@@ -21,13 +27,70 @@ body {
     font-family: 'JetBrains Mono', monospace;
 }
 
-/* Subtle animated lab glow behind canvas */
+/* Deep quantum reactor backdrop */
 #app-shell {
     display: flex;
     flex-direction: column;
     width: 100vw;
     height: 100vh;
-    background: radial-gradient(circle at 50% 45%, #111d35 0%, #070d19 100%);
+    background: radial-gradient(circle at 48% 46%, #0f1f3d 0%, #060c18 65%, #030711 100%);
+}
+
+/* Login Portal Backdrop & Orbital Rings */
+.login-backdrop {
+    background: radial-gradient(circle at 50% 42%, #11254a 0%, #060d1c 62%, #02050c 100%);
+}
+
+.orbit-ring {
+    position: absolute;
+    border-radius: 9999px;
+    border: 1px dashed rgba(56, 189, 248, 0.22);
+    pointer-events: none;
+}
+
+.orbit-ring-1 {
+    width: 540px;
+    height: 540px;
+    animation: spinSlow 36s linear infinite;
+}
+
+.orbit-ring-2 {
+    width: 760px;
+    height: 760px;
+    border-color: rgba(16, 185, 129, 0.16);
+    animation: spinSlow 54s linear infinite reverse;
+}
+
+@keyframes spinSlow {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes floatBob {
+
+    0%,
+    100% {
+        transform: translateY(0px);
+    }
+
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+.animate-float {
+    animation: floatBob 3.2s ease-in-out infinite;
+}
+
+.avatar-chip.active {
+    border-color: #22d3ee;
+    background: rgba(8, 145, 178, 0.22);
+    box-shadow: 0 0 18px rgba(34, 211, 238, 0.28);
 }
 
 #canvas-wrapper {
@@ -45,25 +108,25 @@ canvas {
     cursor: crosshair;
 }
 
-/* Glassmorphic modal overlay */
+/* Glassmorphic modal & drawer panels */
 .glass-panel {
-    background: rgba(15, 23, 42, 0.88);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(56, 189, 248, 0.28);
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75), 0 0 30px rgba(14, 165, 233, 0.15);
+    background: rgba(11, 19, 36, 0.91);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85), 0 0 40px rgba(14, 165, 233, 0.2);
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, #0284c7 0%, #10b981 100%);
+    background: linear-gradient(135deg, #06b6d4 0%, #10b981 100%);
     transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
-    box-shadow: 0 4px 18px rgba(16, 185, 129, 0.35);
+    box-shadow: 0 4px 20px rgba(16, 185, 129, 0.38);
 }
 
 .btn-primary:hover {
     transform: translateY(-1px);
     filter: brightness(1.08);
-    box-shadow: 0 6px 24px rgba(16, 185, 129, 0.5);
+    box-shadow: 0 6px 26px rgba(16, 185, 129, 0.55);
 }
 
 .btn-primary:active {
@@ -71,21 +134,21 @@ canvas {
 }
 
 .btn-secondary {
-    background: rgba(30, 41, 59, 0.9);
-    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(24, 35, 56, 0.92);
+    border: 1px solid rgba(148, 163, 184, 0.28);
     transition: all 0.15s ease;
 }
 
 .btn-secondary:hover {
-    background: rgba(51, 65, 85, 0.95);
-    border-color: rgba(56, 189, 248, 0.6);
+    background: rgba(42, 58, 88, 0.96);
+    border-color: rgba(56, 189, 248, 0.65);
 }
 
 @keyframes pulseBorder {
 
     0%,
     100% {
-        border-color: rgba(244, 63, 94, 0.5);
+        border-color: rgba(244, 63, 94, 0.45);
     }
 
     50% {
@@ -96,4 +159,18 @@ canvas {
 .timer-critical {
     animation: pulseBorder 0.8s infinite;
     color: #fb7185 !important;
+}
+
+/* Custom thin scrollbar for Periodic Blueprint Drawer */
+#codex-list::-webkit-scrollbar {
+    width: 5px;
+}
+
+#codex-list::-webkit-scrollbar-track {
+    background: rgba(15, 23, 42, 0.5);
+}
+
+#codex-list::-webkit-scrollbar-thumb {
+    background: rgba(56, 189, 248, 0.4);
+    border-radius: 9999px;
 }
