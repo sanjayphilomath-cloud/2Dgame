@@ -1,0 +1,99 @@
+* {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #070d19;
+    font-family: 'Inter', sans-serif;
+    color: #f8fafc;
+}
+
+.font-mono-tech {
+    font-family: 'JetBrains Mono', monospace;
+}
+
+/* Subtle animated lab glow behind canvas */
+#app-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+    background: radial-gradient(circle at 50% 45%, #111d35 0%, #070d19 100%);
+}
+
+#canvas-wrapper {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+}
+
+/* Glassmorphic modal overlay */
+.glass-panel {
+    background: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75), 0 0 30px rgba(14, 165, 233, 0.15);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #0284c7 0%, #10b981 100%);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    box-shadow: 0 4px 18px rgba(16, 185, 129, 0.35);
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+    box-shadow: 0 6px 24px rgba(16, 185, 129, 0.5);
+}
+
+.btn-primary:active {
+    transform: translateY(1px);
+}
+
+.btn-secondary {
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    transition: all 0.15s ease;
+}
+
+.btn-secondary:hover {
+    background: rgba(51, 65, 85, 0.95);
+    border-color: rgba(56, 189, 248, 0.6);
+}
+
+@keyframes pulseBorder {
+
+    0%,
+    100% {
+        border-color: rgba(244, 63, 94, 0.5);
+    }
+
+    50% {
+        border-color: rgba(244, 63, 94, 1);
+    }
+}
+
+.timer-critical {
+    animation: pulseBorder 0.8s infinite;
+    color: #fb7185 !important;
+}

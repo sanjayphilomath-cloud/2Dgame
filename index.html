@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>G0391: Chemistry Match</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <div id="app-shell">
+        <!-- Top HUD Bar -->
+        <header id="hud-bar"
+            class="w-full px-3 sm:px-6 py-2.5 bg-slate-950/90 border-b border-slate-800/90 flex flex-wrap items-center justify-between gap-2 z-20 shrink-0">
+            <!-- Brand & Level Indicator -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <div
+                    class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+                    <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M9.75 3v4.5L4.5 16.5A2.25 2.25 0 006.42 20h11.16a2.25 2.25 0 001.92-3.5L14.25 7.5V3M8.25 3h7.5" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold tracking-tight text-sm sm:text-base text-white">G0391: Chemistry
+                            Match</span>
+                        <span id="hud-level-badge"
+                            class="px-2 py-0.5 text-[11px] font-mono-tech font-bold uppercase rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                            Level 1: Training
+                        </span>
+                    </div>
+                    <p id="hud-subtitle" class="text-[11px] text-slate-400 hidden sm:block">
+                        Link each Element to both its Symbol and Property node
+                    </p>
+                </div>
+            </div>
+
+            <!-- Telemetry Stats: Score, Matches, Timer -->
+            <div class="flex items-center gap-2 sm:gap-4">
+                <!-- Matches Progress -->
+                <div
+                    class="px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-slate-900/95 border border-slate-800 flex items-center gap-2">
+                    <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Synthesized</span>
+                    <span id="hud-matches" class="font-mono-tech font-bold text-sm sm:text-base text-emerald-400">0 /
+                        4</span>
+                </div>
+
+                <!-- Score -->
+                <div
+                    class="px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-slate-900/95 border border-slate-800 flex items-center gap-2">
+                    <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Score</span>
+                    <span id="hud-score" class="font-mono-tech font-bold text-sm sm:text-base text-amber-300">0</span>
+                </div>
+
+                <!-- Timer -->
+                <div id="hud-timer-box"
+                    class="px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-slate-900/95 border border-slate-800 flex items-center gap-2">
+                    <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Timer</span>
+                    <span id="hud-timer"
+                        class="font-mono-tech font-bold text-sm sm:text-base text-cyan-300">UNTIMED</span>
+                </div>
+
+                <!-- Action Controls: Audio & Restart -->
+                <div class="flex items-center gap-1.5">
+                    <button id="btn-audio" title="Toggle Sound Effects"
+                        class="p-2 rounded-lg btn-secondary text-slate-200 flex items-center justify-center"
+                        aria-label="Toggle Audio">
+                        <svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5 text-cyan-400" fill="none"
+                            stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+                        </svg>
+                        <svg id="icon-sound-off" class="w-4 h-4 sm:w-5 sm:h-5 text-slate-500 hidden" fill="none"
+                            stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+                        </svg>
+                    </button>
+
+                    <button id="btn-restart" title="Restart Current Level"
+                        class="px-2.5 sm:px-3 py-2 rounded-lg btn-secondary text-xs sm:text-sm font-semibold text-slate-200 flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        <span class="hidden md:inline">Restart</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Interactive 2D Canvas Stage -->
+        <main id="canvas-wrapper">
+            <canvas id="game-canvas"></canvas>
+
+            <!-- Start / Title Overlay Modal -->
+            <div id="modal-start"
+                class="absolute inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+                <div class="glass-panel max-w-xl w-full rounded-2xl p-6 sm:p-8 text-center">
+                    <div
+                        class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-xs font-mono-tech font-bold uppercase tracking-wider mb-4">
+                        Educational Chemistry Lab • G0391
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">
+                        Chemistry Match
+                    </h1>
+                    <p class="text-slate-300 text-sm sm:text-base mb-6 leading-relaxed">
+                        Stabilize elements by dragging plasma tethers from each <span
+                            class="text-cyan-300 font-semibold">Element</span> node to both its matching <span
+                            class="text-amber-300 font-semibold">Symbol</span> and <span
+                            class="text-emerald-300 font-semibold">Property</span> nodes.
+                    </p>
+
+                    <!-- Level Cards Preview -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 text-left">
+                        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-700/80">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-mono-tech font-bold text-cyan-400 uppercase">Level 01</span>
+                                <span
+                                    class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">Untimed</span>
+                            </div>
+                            <div class="font-bold text-white text-sm mb-1">Training Lab</div>
+                            <p class="text-xs text-slate-400">4 core elements. Learn bond linking with zero time
+                                pressure and live chemistry facts.</p>
+                        </div>
+
+                        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-700/80">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-mono-tech font-bold text-rose-400 uppercase">Level 02</span>
+                                <span
+                                    class="text-[11px] px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 font-semibold">45s
+                                    + Blockers</span>
+                            </div>
+                            <div class="font-bold text-white text-sm mb-1">Accelerated Reactor</div>
+                            <p class="text-xs text-slate-400">5 elements, strict timer, and patrolling contaminant ions
+                                that snap beams on contact!</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <button id="btn-start-l1"
+                            class="w-full sm:w-auto px-6 py-3 rounded-xl btn-primary font-bold text-slate-950 text-sm sm:text-base cursor-pointer">
+                            Start Level 1: Training Lab
+                        </button>
+                        <button id="btn-start-l2"
+                            class="w-full sm:w-auto px-5 py-3 rounded-xl btn-secondary font-semibold text-slate-200 text-sm cursor-pointer">
+                            Jump to Level 2
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Level Complete / Win / Lose Outcome Modal -->
+            <div id="modal-outcome"
+                class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+                <div class="glass-panel max-w-md w-full rounded-2xl p-6 sm:p-8 text-center">
+                    <div id="outcome-badge"
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-mono-tech font-bold uppercase tracking-wider mb-3">
+                        Synthesis Complete
+                    </div>
+                    <h2 id="outcome-title" class="text-2xl sm:text-3xl font-extrabold text-white mb-2">
+                        Training Lab Cleared!
+                    </h2>
+                    <p id="outcome-desc" class="text-sm text-slate-300 mb-5">
+                        All elements successfully bonded with their symbols and properties.
+                    </p>
+
+                    <!-- Telemetry Summary -->
+                    <div class="grid grid-cols-3 gap-2.5 mb-6">
+                        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                            <div class="text-[11px] text-slate-400 uppercase font-semibold">Score</div>
+                            <div id="outcome-score" class="font-mono-tech font-extrabold text-lg text-amber-300">0</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                            <div class="text-[11px] text-slate-400 uppercase font-semibold">Accuracy</div>
+                            <div id="outcome-accuracy" class="font-mono-tech font-extrabold text-lg text-cyan-300">100%
+                            </div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+                            <div class="text-[11px] text-slate-400 uppercase font-semibold">Rank</div>
+                            <div id="outcome-rank" class="font-mono-tech font-extrabold text-lg text-emerald-400">S
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="outcome-actions" class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <!-- Dynamically populated buttons -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
