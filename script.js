@@ -1,20 +1,45 @@
-/**
- * G0391: Chemistry Match — Quantum Lab Edition
- * Features:
- * - Researcher Login Portal with Division Badges, Session Persistence & Best Score Tracking
- * - Three Full Playable Levels:
- *   - Level 1: Training Lab (4 Elements, Untimed)
- *   - Level 2: Accelerated Reactor (5 Elements, 45s Timer + Vertical Contaminant Ions)
- *   - Level 3: Fusion Overdrive (6 Elements, 50s Timer + Vertical Ions + Diagonal Gamma Surge Blocker)
- * - Live Animated Bohr Atom Electron Shell Visualizer + Catalyst Surge Multiplier + Shockwaves
- */
-
 (function () {
     'use strict';
 
     // =========================================================================
-    // 1. CHEMISTRY ELEMENT DATABASE (Levels 1, 2 & 3)
+    // 1. CHEMISTRY ELEMENT DATABASE & LEVEL ACHIEVEMENT BADGES
     // =========================================================================
+    const LEVEL_BADGES = {
+        1: {
+            id: 'L1_INITIATE',
+            title: 'VALENCE INITIATE',
+            subtitle: 'Mastered Core Atomic Bonds • Level 01',
+            tier: 'BRONZE-CYAN TIER',
+            primary: '#38bdf8',
+            secondary: '#10b981',
+            bgTop: '#082f49',
+            bgBottom: '#064e3b',
+            emblemType: 'atom'
+        },
+        2: {
+            id: 'L2_NAVIGATOR',
+            title: 'ION NAVIGATOR',
+            subtitle: 'Evaded Contaminant Surge • Level 02',
+            tier: 'SOLAR-AMBER TIER',
+            primary: '#fbbf24',
+            secondary: '#f97316',
+            bgTop: '#451a03',
+            bgBottom: '#7c2d12',
+            emblemType: 'shield'
+        },
+        3: {
+            id: 'L3_ALCHEMIST',
+            title: 'QUANTUM ALCHEMIST',
+            subtitle: 'Conquered Fusion Overdrive • Level 03',
+            tier: 'MYTHIC PLASMA TIER',
+            primary: '#e879f9',
+            secondary: '#22d3ee',
+            bgTop: '#3b0764',
+            bgBottom: '#164e63',
+            emblemType: 'prism'
+        }
+    };
+
     const ELEMENT_POOLS = {
         level1: [
             {
@@ -287,6 +312,17 @@
             setTimeout(() => this.playTone(1046.5, 'sine', 0.28, 0.12), 195);
         }
 
+        playScratchSparkle() {
+            this.playTone(880 + Math.random() * 520, 'sine', 0.06, 0.05, 1400);
+        }
+
+        playBadgeUnlock() {
+            const notes = [587.33, 739.99, 880, 1174.66];
+            notes.forEach((n, idx) => {
+                setTimeout(() => this.playTone(n, 'triangle', 0.22, 0.14), idx * 75);
+            });
+        }
+
         playError() {
             this.playTone(185, 'sawtooth', 0.22, 0.12, 110);
         }
@@ -312,20 +348,24 @@
     const wrapper = document.getElementById('canvas-wrapper');
     const sound = new SoundEngine();
 
-    // Login DOM
+    // Interactive Login Background Canvas
+    const loginBgCanvas = document.getElementById('login-bg-canvas');
+    const loginBgCtx = loginBgCanvas ? loginBgCanvas.getContext('2d') : null;
+    const loginPointer = { x: -999, y: -999 };
+    let loginAtoms = [];
+
     const loginScreen = document.getElementById('login-screen');
     const loginForm = document.getElementById('login-form');
     const inputChemistName = document.getElementById('input-chemist-name');
-    const inputLabCode = document.getElementById('input-lab-code');
     const loginError = document.getElementById('login-error');
     const avatarButtons = document.querySelectorAll('.avatar-chip');
     const btnGuestLogin = document.getElementById('btn-guest-login');
     const btnLogout = document.getElementById('btn-logout');
     const welcomeUserPill = document.getElementById('welcome-user-pill');
 
-    // HUD DOM
     const hudUserBadge = document.getElementById('hud-user-badge');
     const hudBestScore = document.getElementById('hud-best-score');
+    const hudBadgesCount = document.getElementById('hud-badges-count');
     const hudLevelBadge = document.getElementById('hud-level-badge');
     const hudMatches = document.getElementById('hud-matches');
     const hudCombo = document.getElementById('hud-combo');
@@ -340,8 +380,11 @@
     const btnCloseCodex = document.getElementById('btn-close-codex');
     const codexDrawer = document.getElementById('codex-drawer');
     const codexList = document.getElementById('codex-list');
+    const btnTrophy = document.getElementById('btn-trophy');
+    const btnCloseTrophy = document.getElementById('btn-close-trophy');
+    const trophyDrawer = document.getElementById('trophy-drawer');
+    const trophyList = document.getElementById('trophy-list');
 
-    // Modals
     const modalStart = document.getElementById('modal-start');
     const modalOutcome = document.getElementById('modal-outcome');
     const outcomeBadge = document.getElementById('outcome-badge');
@@ -352,20 +395,22 @@
     const outcomeRank = document.getElementById('outcome-rank');
     const outcomeActions = document.getElementById('outcome-actions');
 
-    const LEVEL_DURATIONS = {
-        1: 0,
-        2: 45.0,
-        3: 50.0
-    };
+    const scratchCardSection = document.getElementById('scratch-card-section');
+    const scratchProgressLabel = document.getElementById('scratch-progress-label');
+    const badgeRevealCanvas = document.getElementById('badge-reveal-canvas');
+    const scratchFoilCanvas = document.getElementById('scratch-foil-canvas');
+
+    const LEVEL_DURATIONS = { 1: 0, 2: 45.0, 3: 50.0 };
 
     const state = {
         user: {
             name: 'Guest Chemist',
-            badge: '⚛️',
+            code: 'QTM',
             division: 'Quantum',
-            bestScore: 0
+            bestScore: 0,
+            unlockedBadges: []
         },
-        phase: 'LOGIN', // 'LOGIN' | 'MENU' | 'PLAYING' | 'LEVEL_COMPLETE' | 'GAME_OVER' | 'VICTORY'
+        phase: 'LOGIN',
         level: 1,
         score: 0,
         combo: 0,
@@ -396,39 +441,403 @@
     };
 
     // =========================================================================
-    // 4. LOGIN & PROFILE MANAGEMENT
+    // 4. INTERACTIVE LOGIN MOLECULAR LATTICE ANIMATION
     // =========================================================================
-    let selectedBadge = '⚛️';
+    function initLoginLattice() {
+        if (!loginBgCanvas) return;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        loginBgCanvas.width = w;
+        loginBgCanvas.height = h;
+        const symbols = ['H', 'O', 'C', 'Au', 'Na', 'Ne', 'Fe', 'Cl', 'He', 'U', 'Cu', 'Si'];
+        const colors = ['#38bdf8', '#34d399', '#fbbf24', '#e879f9', '#fb7185'];
+        loginAtoms = Array.from({ length: 22 }, (_, i) => ({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            vx: (Math.random() - 0.5) * 28,
+            vy: (Math.random() - 0.5) * 28,
+            r: 14 + (i % 3) * 3,
+            sym: symbols[i % symbols.length],
+            color: colors[i % colors.length]
+        }));
+    }
+
+    function updateAndRenderLoginLattice(dt) {
+        if (state.phase !== 'LOGIN' || !loginBgCtx || !loginBgCanvas) return;
+        const w = loginBgCanvas.width;
+        const h = loginBgCanvas.height;
+        loginBgCtx.clearRect(0, 0, w, h);
+
+        for (const a of loginAtoms) {
+            a.x += a.vx * dt;
+            a.y += a.vy * dt;
+            if (a.x < 20 || a.x > w - 20) a.vx *= -1;
+            if (a.y < 20 || a.y > h - 20) a.vy *= -1;
+        }
+
+        // Draw covalent plasma links between nearby nodes and pointer
+        for (let i = 0; i < loginAtoms.length; i++) {
+            const a = loginAtoms[i];
+            for (let j = i + 1; j < loginAtoms.length; j++) {
+                const b = loginAtoms[j];
+                const dist = Math.hypot(a.x - b.x, a.y - b.y);
+                if (dist < 145) {
+                    loginBgCtx.beginPath();
+                    loginBgCtx.moveTo(a.x, a.y);
+                    loginBgCtx.lineTo(b.x, b.y);
+                    loginBgCtx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 145) * 0.22})`;
+                    loginBgCtx.lineWidth = 1.2;
+                    loginBgCtx.stroke();
+                }
+            }
+
+            const pDist = Math.hypot(a.x - loginPointer.x, a.y - loginPointer.y);
+            if (pDist < 180) {
+                loginBgCtx.beginPath();
+                loginBgCtx.moveTo(a.x, a.y);
+                loginBgCtx.lineTo(loginPointer.x, loginPointer.y);
+                loginBgCtx.strokeStyle = `rgba(16, 185, 129, ${(1 - pDist / 180) * 0.55})`;
+                loginBgCtx.lineWidth = 1.8;
+                loginBgCtx.stroke();
+            }
+
+            loginBgCtx.beginPath();
+            loginBgCtx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+            loginBgCtx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+            loginBgCtx.fill();
+            loginBgCtx.lineWidth = 1.2;
+            loginBgCtx.strokeStyle = a.color + '66';
+            loginBgCtx.stroke();
+
+            loginBgCtx.font = '700 10px "JetBrains Mono", monospace';
+            loginBgCtx.fillStyle = a.color + 'aa';
+            loginBgCtx.textAlign = 'center';
+            loginBgCtx.textBaseline = 'middle';
+            loginBgCtx.fillText(a.sym, a.x, a.y);
+        }
+    }
+
+    loginScreen.addEventListener('mousemove', (e) => {
+        loginPointer.x = e.clientX;
+        loginPointer.y = e.clientY;
+    });
+
+    // =========================================================================
+    // 5. INTERACTIVE SCRATCH-CARD ACHIEVEMENT BADGE ENGINE
+    // =========================================================================
+    let isScratching = false;
+    let scratchRevealed = false;
+    let lastScratchSound = 0;
+
+    function drawBadgeEmblem(bCtx, cx, cy, type, primary, secondary) {
+        bCtx.save();
+        bCtx.translate(cx, cy);
+
+        bCtx.beginPath();
+        for (let i = 0; i < 6; i++) {
+            const a = (Math.PI / 3) * i - Math.PI / 6;
+            const px = Math.cos(a) * 32;
+            const py = Math.sin(a) * 32;
+            if (i === 0) bCtx.moveTo(px, py);
+            else bCtx.lineTo(px, py);
+        }
+        bCtx.closePath();
+        bCtx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        bCtx.fill();
+        bCtx.lineWidth = 2.5;
+        bCtx.strokeStyle = primary;
+        bCtx.stroke();
+
+        bCtx.strokeStyle = secondary;
+        bCtx.lineWidth = 2;
+
+        if (type === 'atom') {
+            for (let r = 0; r < 3; r++) {
+                bCtx.save();
+                bCtx.rotate((Math.PI / 3) * r);
+                bCtx.beginPath();
+                bCtx.ellipse(0, 0, 20, 7.5, 0, 0, Math.PI * 2);
+                bCtx.stroke();
+                bCtx.restore();
+            }
+            bCtx.beginPath();
+            bCtx.arc(0, 0, 4.5, 0, Math.PI * 2);
+            bCtx.fillStyle = primary;
+            bCtx.fill();
+        } else if (type === 'shield') {
+            bCtx.beginPath();
+            bCtx.moveTo(0, -19);
+            bCtx.lineTo(16, -11);
+            bCtx.lineTo(14, 6);
+            bCtx.quadraticCurveTo(0, 20, 0, 20);
+            bCtx.quadraticCurveTo(0, 20, -14, 6);
+            bCtx.lineTo(-16, -11);
+            bCtx.closePath();
+            bCtx.stroke();
+            bCtx.beginPath();
+            bCtx.moveTo(-4, 1);
+            bCtx.lineTo(2, -8);
+            bCtx.lineTo(0, -1);
+            bCtx.lineTo(5, -1);
+            bCtx.lineTo(-1, 9);
+            bCtx.lineTo(1, 1);
+            bCtx.closePath();
+            bCtx.fillStyle = primary;
+            bCtx.fill();
+        } else {
+            bCtx.beginPath();
+            bCtx.moveTo(0, -20);
+            bCtx.lineTo(18, 12);
+            bCtx.lineTo(-18, 12);
+            bCtx.closePath();
+            bCtx.stroke();
+            bCtx.beginPath();
+            bCtx.arc(0, 2, 6, 0, Math.PI * 2);
+            bCtx.fillStyle = primary;
+            bCtx.fill();
+        }
+
+        bCtx.restore();
+    }
+
+    function setupScratchCardForLevel(levelNum) {
+        const badge = LEVEL_BADGES[levelNum];
+        if (!badge) return;
+
+        scratchRevealed = false;
+        isScratching = false;
+        scratchProgressLabel.textContent = '0% Scratched';
+        scratchFoilCanvas.style.opacity = '1';
+        scratchFoilCanvas.style.transition = 'none';
+
+        const w = 380;
+        const h = 144;
+        badgeRevealCanvas.width = w;
+        badgeRevealCanvas.height = h;
+        scratchFoilCanvas.width = w;
+        scratchFoilCanvas.height = h;
+
+        const bCtx = badgeRevealCanvas.getContext('2d');
+        const bgGrad = bCtx.createLinearGradient(0, 0, w, h);
+        bgGrad.addColorStop(0, badge.bgTop);
+        bgGrad.addColorStop(1, badge.bgBottom);
+        bCtx.fillStyle = bgGrad;
+        bCtx.fillRect(0, 0, w, h);
+
+        bCtx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+        bCtx.lineWidth = 1;
+        for (let x = -h; x < w + h; x += 18) {
+            bCtx.beginPath();
+            bCtx.moveTo(x, 0);
+            bCtx.lineTo(x + h, h);
+            bCtx.stroke();
+        }
+
+        drawBadgeEmblem(bCtx, 58, h / 2, badge.emblemType, badge.primary, badge.secondary);
+
+        bCtx.textAlign = 'left';
+        bCtx.font = '700 10px "JetBrains Mono", monospace';
+        bCtx.fillStyle = badge.primary;
+        bCtx.fillText(badge.tier, 106, 42);
+
+        bCtx.font = '800 18px "Inter", sans-serif';
+        bCtx.fillStyle = '#ffffff';
+        bCtx.fillText(badge.title, 106, 68);
+
+        bCtx.font = '500 11px "Inter", sans-serif';
+        bCtx.fillStyle = '#cbd5e1';
+        bCtx.fillText(badge.subtitle, 106, 90);
+
+        bCtx.font = '700 10px "JetBrains Mono", monospace';
+        bCtx.fillStyle = '#fde68a';
+        bCtx.fillText(`AWARDED TO: ${state.user.name.toUpperCase()}`, 106, 114);
+
+        const fCtx = scratchFoilCanvas.getContext('2d');
+        fCtx.globalCompositeOperation = 'source-over';
+        const foilGrad = fCtx.createLinearGradient(0, 0, w, h);
+        foilGrad.addColorStop(0, '#475569');
+        foilGrad.addColorStop(0.35, '#94a3b8');
+        foilGrad.addColorStop(0.65, '#64748b');
+        foilGrad.addColorStop(1, '#334155');
+        fCtx.fillStyle = foilGrad;
+        fCtx.fillRect(0, 0, w, h);
+
+        fCtx.strokeStyle = 'rgba(15, 23, 42, 0.22)';
+        fCtx.lineWidth = 1;
+        for (let i = 0; i < w; i += 10) {
+            fCtx.beginPath();
+            fCtx.moveTo(i, 0);
+            fCtx.lineTo(i, h);
+            fCtx.stroke();
+        }
+
+        fCtx.fillStyle = '#0f172a';
+        fCtx.font = '800 13px "JetBrains Mono", monospace';
+        fCtx.textAlign = 'center';
+        fCtx.fillText('✦ SCRATCH HERE TO UNLOCK BADGE ✦', w / 2, h / 2 - 4);
+        fCtx.font = '600 10px "Inter", sans-serif';
+        fCtx.fillText('Rub across foil with mouse or finger', w / 2, h / 2 + 15);
+    }
+
+    function scratchAt(clientX, clientY) {
+        if (scratchRevealed) return;
+        const rect = scratchFoilCanvas.getBoundingClientRect();
+        const scaleX = scratchFoilCanvas.width / rect.width;
+        const scaleY = scratchFoilCanvas.height / rect.height;
+        const x = (clientX - rect.left) * scaleX;
+        const y = (clientY - rect.top) * scaleY;
+
+        const fCtx = scratchFoilCanvas.getContext('2d');
+        fCtx.globalCompositeOperation = 'destination-out';
+        fCtx.beginPath();
+        fCtx.arc(x, y, 22, 0, Math.PI * 2);
+        fCtx.fill();
+
+        const now = performance.now();
+        if (now - lastScratchSound > 85) {
+            sound.playScratchSparkle();
+            lastScratchSound = now;
+        }
+
+        checkScratchCompletion();
+    }
+
+    function checkScratchCompletion() {
+        if (scratchRevealed) return;
+        const fCtx = scratchFoilCanvas.getContext('2d');
+        const imgData = fCtx.getImageData(0, 0, scratchFoilCanvas.width, scratchFoilCanvas.height).data;
+        let cleared = 0;
+        const totalPixels = imgData.length / 16;
+        for (let i = 3; i < imgData.length; i += 16) {
+            if (imgData[i] < 128) cleared++;
+        }
+        const pct = Math.min(100, Math.round((cleared / totalPixels) * 100));
+        scratchProgressLabel.textContent = `${pct}% Scratched`;
+
+        if (pct >= 45) {
+            scratchRevealed = true;
+            scratchProgressLabel.textContent = '100% UNLOCKED!';
+            scratchFoilCanvas.style.transition = 'opacity 0.45s ease';
+            scratchFoilCanvas.style.opacity = '0';
+            sound.playBadgeUnlock();
+            unlockBadgeForUser(state.level);
+        }
+    }
+
+    scratchFoilCanvas.addEventListener('mousedown', (e) => {
+        isScratching = true;
+        scratchAt(e.clientX, e.clientY);
+    });
+    window.addEventListener('mousemove', (e) => {
+        if (isScratching) scratchAt(e.clientX, e.clientY);
+    });
+    window.addEventListener('mouseup', () => {
+        isScratching = false;
+    });
+
+    scratchFoilCanvas.addEventListener(
+        'touchstart',
+        (e) => {
+            if (e.touches.length > 0) {
+                e.preventDefault();
+                isScratching = true;
+                scratchAt(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        },
+        { passive: false }
+    );
+    scratchFoilCanvas.addEventListener(
+        'touchmove',
+        (e) => {
+            if (isScratching && e.touches.length > 0) {
+                e.preventDefault();
+                scratchAt(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        },
+        { passive: false }
+    );
+    window.addEventListener('touchend', () => {
+        isScratching = false;
+    });
+
+    function unlockBadgeForUser(levelNum) {
+        const badge = LEVEL_BADGES[levelNum];
+        if (!badge) return;
+        if (!state.user.unlockedBadges.includes(badge.id)) {
+            state.user.unlockedBadges.push(badge.id);
+            const key = `g0391_badges_${state.user.name.toLowerCase()}`;
+            try {
+                localStorage.setItem(key, JSON.stringify(state.user.unlockedBadges));
+            } catch (e) { }
+        }
+        updateUserBadgeUI();
+    }
+
+    function updateUserBadgeUI() {
+        hudBadgesCount.textContent = `Badges: ${state.user.unlockedBadges.length}/3`;
+        trophyList.innerHTML = '';
+        [1, 2, 3].forEach((lvl) => {
+            const b = LEVEL_BADGES[lvl];
+            const unlocked = state.user.unlockedBadges.includes(b.id);
+            const row = document.createElement('div');
+            row.className = `p-2.5 rounded-lg border ${unlocked
+                    ? 'bg-slate-900/95 border-amber-400/50 text-white'
+                    : 'bg-slate-950/70 border-slate-800 text-slate-500'
+                }`;
+            row.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-xs ${unlocked ? 'text-amber-300' : 'text-slate-500'}">
+            ${unlocked ? '★' : '🔒'} ${b.title}
+          </span>
+          <span class="font-mono-tech text-[10px]">LVL 0${lvl}</span>
+        </div>
+        <div class="text-[11px] mt-0.5">${unlocked ? b.subtitle : 'Complete Level ' + lvl + ' & scratch card to unlock'}</div>
+      `;
+            trophyList.appendChild(row);
+        });
+    }
+
+    // =========================================================================
+    // 6. LOGIN & PROFILE MANAGEMENT
+    // =========================================================================
+    let selectedCode = 'QTM';
     let selectedDivision = 'Quantum';
 
     avatarButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
             avatarButtons.forEach((b) => {
                 b.classList.remove('active', 'border-cyan-400');
-                b.classList.add('border-slate-700/80');
+                b.classList.add('border-slate-700');
             });
             btn.classList.add('active', 'border-cyan-400');
-            btn.classList.remove('border-slate-700/80');
-            selectedBadge = btn.dataset.badge || '⚛️';
+            btn.classList.remove('border-slate-700');
+            selectedCode = btn.dataset.code || 'QTM';
             selectedDivision = btn.dataset.division || 'Quantum';
         });
     });
 
-    function completeUserLogin(chemistName, badge, division) {
+    function completeUserLogin(chemistName, code, division) {
         const cleanName = chemistName.trim() || 'Guest Chemist';
-        const storageKey = `g0391_best_${cleanName.toLowerCase()}`;
-        const savedBest = parseInt(localStorage.getItem(storageKey) || '0', 10) || 0;
+        const bestKey = `g0391_best_${cleanName.toLowerCase()}`;
+        const badgesKey = `g0391_badges_${cleanName.toLowerCase()}`;
+        const savedBest = parseInt(localStorage.getItem(bestKey) || '0', 10) || 0;
+        let savedBadges = [];
+        try {
+            savedBadges = JSON.parse(localStorage.getItem(badgesKey) || '[]') || [];
+        } catch (e) { }
 
         state.user = {
             name: cleanName,
-            badge,
+            code,
             division,
-            bestScore: savedBest
+            bestScore: savedBest,
+            unlockedBadges: savedBadges
         };
 
-        hudUserBadge.textContent = `${badge} ${cleanName} (${division})`;
+        hudUserBadge.textContent = `[${code}] ${cleanName}`;
         hudBestScore.textContent = `Best: ${savedBest.toLocaleString()}`;
-        welcomeUserPill.textContent = `${badge} Welcome, ${cleanName} • ${division} Division`;
+        welcomeUserPill.textContent = `[${code}] Welcome, ${cleanName} • ${division} Division`;
+        updateUserBadgeUI();
 
         sound.playLogin();
         loginScreen.classList.add('hidden');
@@ -452,30 +861,31 @@
         e.preventDefault();
         const rawName = inputChemistName.value.trim();
         if (!rawName) {
-            loginError.textContent = 'Please enter a Researcher Name or select Guest Chemist.';
+            loginError.textContent = 'Please enter a Researcher Name or select Guest Mode.';
             loginError.classList.remove('hidden');
             return;
         }
         loginError.classList.add('hidden');
-        completeUserLogin(rawName, selectedBadge, selectedDivision);
+        completeUserLogin(rawName, selectedCode, selectedDivision);
     });
 
     btnGuestLogin.addEventListener('click', () => {
         loginError.classList.add('hidden');
-        completeUserLogin('Guest Chemist', selectedBadge, selectedDivision);
+        completeUserLogin('Guest Chemist', selectedCode, selectedDivision);
     });
 
     btnLogout.addEventListener('click', () => {
         state.phase = 'LOGIN';
         state.draggingFrom = null;
         codexDrawer.classList.add('hidden');
+        trophyDrawer.classList.add('hidden');
         modalOutcome.classList.add('hidden');
         modalStart.classList.add('hidden');
         loginScreen.classList.remove('hidden');
     });
 
     // =========================================================================
-    // 5. UTILITY FUNCTIONS
+    // 7. UTILITY FUNCTIONS
     // =========================================================================
     function shuffleArray(arr) {
         const copy = [...arr];
@@ -507,55 +917,40 @@
         );
     }
 
-    function spawnParticles(x, y, color, count = 22, speedScale = 1) {
+    function spawnParticles(x, y, color, count = 20, speedScale = 1) {
         for (let i = 0; i < count; i++) {
             const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
-            const speed = (65 + Math.random() * 165) * speedScale;
+            const speed = (65 + Math.random() * 160) * speedScale;
             state.particles.push({
                 x,
                 y,
                 vx: Math.cos(angle) * speed,
                 vy: Math.sin(angle) * speed,
-                size: 2.5 + Math.random() * 3.5,
+                size: 2.5 + Math.random() * 3.2,
                 color,
                 alpha: 1,
-                life: 0.45 + Math.random() * 0.4
+                life: 0.45 + Math.random() * 0.35
             });
         }
     }
 
-    function spawnShockwave(x, y, color, maxRadius = 95) {
-        state.shockwaves.push({
-            x,
-            y,
-            radius: 8,
-            maxRadius,
-            color,
-            alpha: 0.9
-        });
+    function spawnShockwave(x, y, color, maxRadius = 90) {
+        state.shockwaves.push({ x, y, radius: 8, maxRadius, color, alpha: 0.9 });
     }
 
     function spawnFloatingText(x, y, text, color = '#34d399') {
-        state.floatingTexts.push({
-            x,
-            y,
-            text,
-            color,
-            alpha: 1,
-            vy: -44,
-            life: 1.15
-        });
+        state.floatingTexts.push({ x, y, text, color, alpha: 1, vy: -42, life: 1.1 });
     }
 
     function initAmbientMolecules() {
         state.ambientMolecules = [];
-        for (let i = 0; i < 14; i++) {
+        for (let i = 0; i < 12; i++) {
             state.ambientMolecules.push({
                 x: Math.random() * state.width,
                 y: Math.random() * state.height,
                 vx: (Math.random() - 0.5) * 18,
                 vy: (Math.random() - 0.5) * 18,
-                size: 14 + Math.random() * 18,
+                size: 14 + Math.random() * 16,
                 angle: Math.random() * Math.PI * 2,
                 spin: (Math.random() - 0.5) * 0.5
             });
@@ -566,21 +961,20 @@
         codexList.innerHTML = '';
         items.forEach((el) => {
             const card = document.createElement('div');
-            card.className = 'p-2.5 rounded-lg bg-slate-900/90 border border-slate-800';
+            card.className = 'p-2 rounded-lg bg-slate-900/90 border border-slate-800';
             card.innerHTML = `
-        <div class="flex items-center justify-between mb-1">
+        <div class="flex items-center justify-between">
           <span class="font-bold text-white">${el.name} <span class="font-mono-tech text-amber-300">(${el.symbol})</span></span>
-          <span class="font-mono-tech text-[11px] text-cyan-300">#${el.atomicNumber} • ${el.atomicMass}</span>
+          <span class="font-mono-tech text-[10px] text-cyan-300">#${el.atomicNumber} • ${el.atomicMass}</span>
         </div>
         <div class="text-emerald-300 font-semibold text-[11px]">${el.propertyTitle}</div>
-        <div class="text-slate-400 text-[10px] mt-0.5">Shells: ${el.shells.join('-')} e⁻</div>
       `;
             codexList.appendChild(card);
         });
     }
 
     // =========================================================================
-    // 6. LEVEL SETUP & RESPONSIVE NODE LAYOUT (Levels 1, 2 & 3)
+    // 8. LEVEL SETUP & COMPACT RESPONSIVE NODE LAYOUT
     // =========================================================================
     function initLevel(levelNum) {
         state.level = levelNum;
@@ -605,11 +999,10 @@
             state.statusBanner = 'LEVEL 2 (REACTOR): Time your plasma tethers between patrolling Contaminant Ions!';
         } else {
             state.timer = LEVEL_DURATIONS[3];
-            state.statusBanner = 'LEVEL 3 (FUSION OVERDRIVE): 6 Elements + Diagonal Gamma Surge Disruptor! Stay sharp!';
+            state.statusBanner = 'LEVEL 3 (FUSION OVERDRIVE): 6 Elements + Diagonal Gamma Surge Disruptor!';
         }
 
-        const poolKey = `level${levelNum}`;
-        const rawItems = ELEMENT_POOLS[poolKey] || ELEMENT_POOLS.level1;
+        const rawItems = ELEMENT_POOLS[`level${levelNum}`] || ELEMENT_POOLS.level1;
         populateCodex(rawItems);
 
         const elementsOrder = shuffleArray(rawItems);
@@ -671,18 +1064,18 @@
         const count = state.elementNodes.length;
         if (count === 0) return;
 
-        const topMargin = Math.max(42, H * 0.075);
-        const bottomMargin = Math.max(48, H * 0.085);
-        const usableH = Math.max(220, H - topMargin - bottomMargin);
-        const rowGap = Math.min(16, usableH * 0.028);
-        const cardH = Math.min(82, Math.max(38, (usableH - rowGap * (count - 1)) / count));
+        const topMargin = 32;
+        const bottomMargin = 46;
+        const usableH = Math.max(200, H - topMargin - bottomMargin);
+        const rowGap = Math.min(12, Math.max(6, usableH * 0.02));
+        const cardH = Math.min(82, Math.max(36, (usableH - rowGap * (count - 1)) / count));
         const totalBlockH = cardH * count + rowGap * (count - 1);
         const startY = topMargin + (usableH - totalBlockH) / 2;
 
-        const sidePad = Math.max(14, W * 0.035);
-        const elemW = Math.min(225, Math.max(115, W * 0.22));
-        const symW = Math.min(130, Math.max(76, W * 0.13));
-        const propW = Math.min(270, Math.max(135, W * 0.27));
+        const sidePad = Math.max(12, W * 0.025);
+        const elemW = Math.min(230, Math.max(115, W * 0.23));
+        const symW = Math.min(130, Math.max(74, W * 0.13));
+        const propW = Math.min(275, Math.max(135, W * 0.28));
 
         const elemX = sidePad;
         const symX = W * 0.45 - symW * 0.5;
@@ -730,16 +1123,14 @@
 
         const lane1X = (eNode.x + eNode.w + sNode.x) * 0.5;
         const lane2X = (sNode.x + sNode.w + pNode.x) * 0.5;
-        const minY = Math.max(58, H * 0.13);
-        const maxY = Math.min(H - 62, H * 0.87);
-        const radius = Math.max(14, Math.min(21, W * 0.017));
-
+        const minY = 44;
+        const maxY = H - 54;
+        const radius = Math.max(13, Math.min(20, W * 0.016));
         const speedBoost = levelNum === 3 ? 1.25 : 1.0;
 
-        // Blocker 1: Lane 1 Vertical Patrol
         state.blockers.push({
             x: lane1X,
-            y: minY + 20,
+            y: minY + 18,
             vx: 0,
             vy: 145 * speedBoost,
             minX: lane1X,
@@ -752,10 +1143,9 @@
             color: '#f43f5e'
         });
 
-        // Blocker 2: Lane 2 Vertical Patrol
         state.blockers.push({
             x: lane2X,
-            y: maxY - 20,
+            y: maxY - 18,
             vx: 0,
             vy: -165 * speedBoost,
             minX: lane2X,
@@ -768,7 +1158,6 @@
             color: '#f43f5e'
         });
 
-        // Blocker 3: Center Magnetic Disruptor
         if (W >= 640) {
             state.blockers.push({
                 x: (lane1X + lane2X) * 0.5,
@@ -786,15 +1175,14 @@
             });
         }
 
-        // Level 3 Exclusive: Diagonal Sweeping Gamma Surge Blocker
         if (levelNum === 3) {
             state.blockers.push({
                 x: (lane1X + lane2X) * 0.5,
-                y: minY + 35,
+                y: minY + 30,
                 vx: 135,
                 vy: 155,
-                minX: lane1X - 18,
-                maxX: lane2X + 18,
+                minX: lane1X - 16,
+                maxX: lane2X + 16,
                 minY,
                 maxY,
                 radius: radius * 1.05,
@@ -806,7 +1194,7 @@
     }
 
     // =========================================================================
-    // 7. HUD & OUTCOME MODAL UPDATES
+    // 9. HUD & OUTCOME MODAL WITH SCRATCH-CARD BADGE
     // =========================================================================
     function getMultiplier() {
         return Math.min(3.5, 1.0 + state.combo * 0.25);
@@ -816,27 +1204,27 @@
         const total = state.elementNodes.length;
         const completed = state.elementNodes.filter((n) => n.completed).length;
 
-        hudMatches.textContent = `${completed} / ${total}`;
+        hudMatches.textContent = `${completed}/${total}`;
         hudScore.textContent = state.score.toLocaleString();
         hudCombo.textContent = `${getMultiplier().toFixed(1)}x`;
 
         if (state.level === 1) {
             hudLevelBadge.textContent = 'Level 1: Training';
             hudLevelBadge.className =
-                'px-2 py-0.5 text-[11px] font-mono-tech font-bold uppercase rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
+                'px-1.5 py-0.5 text-[10px] font-mono-tech font-bold uppercase rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
             hudTimer.textContent = 'UNTIMED';
             hudTimerBox.classList.remove('timer-critical');
         } else if (state.level === 2) {
             hudLevelBadge.textContent = 'Level 2: Reactor';
             hudLevelBadge.className =
-                'px-2 py-0.5 text-[11px] font-mono-tech font-bold uppercase rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                'px-1.5 py-0.5 text-[10px] font-mono-tech font-bold uppercase rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
             const sec = Math.max(0, state.timer);
             hudTimer.textContent = `${sec.toFixed(1)}s`;
             hudTimerBox.classList.toggle('timer-critical', sec <= 10.0 && state.phase === 'PLAYING');
         } else {
             hudLevelBadge.textContent = 'Level 3: Overdrive';
             hudLevelBadge.className =
-                'px-2 py-0.5 text-[11px] font-mono-tech font-bold uppercase rounded-md bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40';
+                'px-1.5 py-0.5 text-[10px] font-mono-tech font-bold uppercase rounded bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40';
             const sec = Math.max(0, state.timer);
             hudTimer.textContent = `${sec.toFixed(1)}s`;
             hudTimerBox.classList.toggle('timer-critical', sec <= 10.0 && state.phase === 'PLAYING');
@@ -847,6 +1235,7 @@
         state.phase = type;
         state.draggingFrom = null;
         codexDrawer.classList.add('hidden');
+        trophyDrawer.classList.add('hidden');
         modalOutcome.classList.remove('hidden');
 
         const accuracy =
@@ -862,6 +1251,13 @@
         outcomeRank.textContent = rank;
         outcomeActions.innerHTML = '';
 
+        if (type === 'LEVEL_COMPLETE' || type === 'VICTORY') {
+            scratchCardSection.classList.remove('hidden');
+            setupScratchCardForLevel(state.level);
+        } else {
+            scratchCardSection.classList.add('hidden');
+        }
+
         if (type === 'LEVEL_COMPLETE') {
             sound.playVictory();
             recordHighScoreIfNeeded();
@@ -869,17 +1265,14 @@
 
             outcomeBadge.textContent = `Level 0${state.level} Cleared`;
             outcomeBadge.className =
-                'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-mono-tech font-bold uppercase tracking-wider mb-3';
+                'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-mono-tech font-bold uppercase tracking-wider mb-1.5';
             outcomeTitle.textContent =
                 state.level === 1 ? 'Training Lab Mastered!' : 'Accelerated Reactor Cleared!';
-            outcomeDesc.textContent =
-                state.level === 1
-                    ? `Well done, ${state.user.name}! Ready for Level 2: Accelerated Reactor (45s + Patrolling Ions)?`
-                    : `Impressive work, ${state.user.name}! Ready for the final stage: Level 3 Fusion Overdrive (6 Elements + Gamma Surge)?`;
+            outcomeDesc.textContent = `Scratch your foil card below to claim your Level 0${state.level} Lab Badge!`;
 
             const nextBtn = document.createElement('button');
             nextBtn.className =
-                'w-full sm:w-auto px-6 py-3 rounded-xl btn-primary font-bold text-slate-950 text-sm cursor-pointer';
+                'w-full sm:w-auto px-5 py-2.5 rounded-xl btn-primary font-bold text-slate-950 text-xs sm:text-sm cursor-pointer';
             nextBtn.textContent =
                 nextLvl === 2 ? 'Proceed to Level 2 →' : 'Enter Level 3: Fusion Overdrive →';
             nextBtn.onclick = () => initLevel(nextLvl);
@@ -894,13 +1287,13 @@
 
             outcomeBadge.textContent = 'All 3 Levels Complete';
             outcomeBadge.className =
-                'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-mono-tech font-bold uppercase tracking-wider mb-3';
+                'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-mono-tech font-bold uppercase tracking-wider mb-1.5';
             outcomeTitle.textContent = 'Fusion Overdrive Mastered!';
-            outcomeDesc.textContent = `Outstanding chemistry mastery, ${state.user.name}! Final Time Bonus: +${timeBonus} pts.`;
+            outcomeDesc.textContent = `Time Bonus: +${timeBonus} pts! Scratch your Mythic Quantum Alchemist Badge below!`;
 
             const replayBtn = document.createElement('button');
             replayBtn.className =
-                'w-full sm:w-auto px-6 py-3 rounded-xl btn-primary font-bold text-slate-950 text-sm cursor-pointer';
+                'w-full sm:w-auto px-5 py-2.5 rounded-xl btn-primary font-bold text-slate-950 text-xs sm:text-sm cursor-pointer';
             replayBtn.textContent = 'Play 3-Level Campaign Again';
             replayBtn.onclick = () => initLevel(1);
             outcomeActions.appendChild(replayBtn);
@@ -909,20 +1302,20 @@
             recordHighScoreIfNeeded();
             outcomeBadge.textContent = 'Containment Timeout';
             outcomeBadge.className =
-                'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-mono-tech font-bold uppercase tracking-wider mb-3';
+                'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[11px] font-mono-tech font-bold uppercase tracking-wider mb-1.5';
             outcomeTitle.textContent = `Level 0${state.level} Timed Out!`;
             const completed = state.elementNodes.filter((n) => n.completed).length;
             outcomeDesc.textContent = `${state.user.name} synthesized ${completed} of ${state.elementNodes.length} elements before time ran out.`;
 
             const retryBtn = document.createElement('button');
             retryBtn.className =
-                'w-full sm:w-auto px-6 py-3 rounded-xl btn-primary font-bold text-slate-950 text-sm cursor-pointer';
+                'w-full sm:w-auto px-5 py-2.5 rounded-xl btn-primary font-bold text-slate-950 text-xs sm:text-sm cursor-pointer';
             retryBtn.textContent = `Retry Level ${state.level}`;
             retryBtn.onclick = () => initLevel(state.level);
 
             const menuBtn = document.createElement('button');
             menuBtn.className =
-                'w-full sm:w-auto px-5 py-3 rounded-xl btn-secondary font-semibold text-slate-200 text-sm cursor-pointer';
+                'w-full sm:w-auto px-4 py-2.5 rounded-xl btn-secondary font-semibold text-slate-200 text-xs sm:text-sm cursor-pointer';
             menuBtn.textContent = 'Stage Select';
             menuBtn.onclick = () => {
                 modalOutcome.classList.add('hidden');
@@ -936,19 +1329,15 @@
     }
 
     // =========================================================================
-    // 8. INPUT HANDLING (Mouse & Touch Drag / Click-to-Link)
+    // 10. INPUT HANDLING (Mouse & Touch Drag / Click-to-Link)
     // =========================================================================
     function getCanvasCoords(clientX, clientY) {
         const rect = canvas.getBoundingClientRect();
-        return {
-            x: clientX - rect.left,
-            y: clientY - rect.top
-        };
+        return { x: clientX - rect.left, y: clientY - rect.top };
     }
 
     function handlePointerDown(clientX, clientY) {
-        if (state.phase !== 'PLAYING') return;
-        if (state.stunTimer > 0) return;
+        if (state.phase !== 'PLAYING' || state.stunTimer > 0) return;
 
         sound.ensureContext();
         const pos = getCanvasCoords(clientX, clientY);
@@ -967,9 +1356,7 @@
             }
         }
 
-        if (state.draggingFrom) {
-            evaluateTargetDrop(pos.x, pos.y);
-        }
+        if (state.draggingFrom) evaluateTargetDrop(pos.x, pos.y);
     }
 
     function handlePointerMove(clientX, clientY) {
@@ -981,9 +1368,7 @@
         for (const elNode of state.elementNodes) {
             if (pointInRect(pos.x, pos.y, elNode, 4)) {
                 state.hoveredElement = elNode;
-                if (!state.draggingFrom) {
-                    state.inspectedElement = elNode;
-                }
+                if (!state.draggingFrom) state.inspectedElement = elNode;
                 break;
             }
         }
@@ -1000,10 +1385,7 @@
         state.pointer.y = pos.y;
         state.pointer.active = false;
 
-        if (pointInRect(pos.x, pos.y, state.draggingFrom, 4)) {
-            return;
-        }
-
+        if (pointInRect(pos.x, pos.y, state.draggingFrom, 4)) return;
         evaluateTargetDrop(pos.x, pos.y);
     }
 
@@ -1011,7 +1393,6 @@
         const source = state.draggingFrom;
         if (!source) return;
 
-        // 1. Check Symbol Nodes
         for (const symNode of state.symbolNodes) {
             if (pointInRect(px, py, symNode, 8)) {
                 state.attempts++;
@@ -1026,8 +1407,8 @@
                     recordHighScoreIfNeeded();
                     const cx = symNode.x + symNode.w / 2;
                     const cy = symNode.y + symNode.h / 2;
-                    spawnParticles(cx, cy, source.accent, 20);
-                    spawnShockwave(cx, cy, '#fbbf24', 75);
+                    spawnParticles(cx, cy, source.accent, 18);
+                    spawnShockwave(cx, cy, '#fbbf24', 70);
                     spawnFloatingText(cx, symNode.y, `+${pts} SYMBOL (${mult.toFixed(1)}x)`, '#fbbf24');
                     checkElementCompletion(source);
                 } else if (symNode.id === source.id && source.symbolMatched) {
@@ -1041,7 +1422,6 @@
             }
         }
 
-        // 2. Check Property Nodes
         for (const propNode of state.propertyNodes) {
             if (pointInRect(px, py, propNode, 8)) {
                 state.attempts++;
@@ -1056,8 +1436,8 @@
                     recordHighScoreIfNeeded();
                     const cx = propNode.x + propNode.w / 2;
                     const cy = propNode.y + propNode.h / 2;
-                    spawnParticles(cx, cy, source.accent, 20);
-                    spawnShockwave(cx, cy, '#34d399', 85);
+                    spawnParticles(cx, cy, source.accent, 18);
+                    spawnShockwave(cx, cy, '#34d399', 80);
                     spawnFloatingText(cx, propNode.y, `+${pts} PROPERTY (${mult.toFixed(1)}x)`, '#34d399');
                     checkElementCompletion(source);
                 } else if (propNode.id === source.id && source.propertyMatched) {
@@ -1084,20 +1464,15 @@
             sound.playFullMatch();
             const cx = elNode.x + elNode.w / 2;
             const cy = elNode.y + elNode.h / 2;
-            spawnParticles(cx, cy, '#34d399', 32, 1.25);
-            spawnShockwave(cx, cy, '#38bdf8', 110);
-            spawnFloatingText(cx, elNode.y - 8, `SYNTHESIZED! +${bonus}`, '#38bdf8');
+            spawnParticles(cx, cy, '#34d399', 30, 1.2);
+            spawnShockwave(cx, cy, '#38bdf8', 105);
+            spawnFloatingText(cx, elNode.y - 6, `SYNTHESIZED! +${bonus}`, '#38bdf8');
             state.statusBanner = `FACT: ${elNode.fact}`;
 
-            const allDone = state.elementNodes.every((n) => n.completed);
-            if (allDone) {
+            if (state.elementNodes.every((n) => n.completed)) {
                 setTimeout(() => {
-                    if (state.level < 3) {
-                        showOutcomeModal('LEVEL_COMPLETE');
-                    } else {
-                        showOutcomeModal('VICTORY');
-                    }
-                }, 550);
+                    showOutcomeModal(state.level < 3 ? 'LEVEL_COMPLETE' : 'VICTORY');
+                }, 500);
             }
         } else {
             sound.playPartialMatch();
@@ -1108,26 +1483,26 @@
 
     function triggerMismatch(x, y, message) {
         state.combo = 0;
-        state.shakeTimer = 0.25;
+        state.shakeTimer = 0.24;
         sound.playError();
-        spawnParticles(x, y, '#fb7185', 16, 0.9);
-        spawnShockwave(x, y, '#fb7185', 65);
-        spawnFloatingText(x, y - 10, 'BOND REJECTED', '#fb7185');
+        spawnParticles(x, y, '#fb7185', 15, 0.9);
+        spawnShockwave(x, y, '#fb7185', 60);
+        spawnFloatingText(x, y - 8, 'BOND REJECTED', '#fb7185');
         state.statusBanner = message;
     }
 
     function triggerBlockerCollision(x, y, label) {
         state.draggingFrom = null;
         state.pointer.active = false;
-        state.stunTimer = 0.55;
-        state.shakeTimer = 0.34;
+        state.stunTimer = 0.52;
+        state.shakeTimer = 0.32;
         state.combo = 0;
         state.attempts++;
         sound.playZap();
-        spawnParticles(x, y, '#f43f5e', 28, 1.3);
-        spawnShockwave(x, y, '#f43f5e', 115);
-        spawnFloatingText(x, y - 12, `${label} DISRUPTION!`, '#f43f5e');
-        state.statusBanner = `${label} hazard snapped your plasma beam! Time your drag between patrols.`;
+        spawnParticles(x, y, '#f43f5e', 26, 1.25);
+        spawnShockwave(x, y, '#f43f5e', 110);
+        spawnFloatingText(x, y - 10, `${label} DISRUPTION!`, '#f43f5e');
+        state.statusBanner = `${label} hazard snapped your plasma beam! Wait for a clear gap.`;
         updateHUD();
     }
 
@@ -1148,16 +1523,12 @@
     window.addEventListener(
         'touchmove',
         (e) => {
-            if (e.touches.length > 0) {
-                handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
-            }
+            if (e.touches.length > 0) handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
         },
         { passive: true }
     );
     window.addEventListener('touchend', (e) => {
-        if (e.changedTouches.length > 0) {
-            handlePointerUp(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
-        }
+        if (e.changedTouches.length > 0) handlePointerUp(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
     });
 
     document.getElementById('btn-start-l1').addEventListener('click', () => initLevel(1));
@@ -1176,17 +1547,27 @@
     });
 
     btnCodex.addEventListener('click', () => {
+        trophyDrawer.classList.add('hidden');
         codexDrawer.classList.toggle('hidden');
     });
+    btnCloseCodex.addEventListener('click', () => codexDrawer.classList.add('hidden'));
 
-    btnCloseCodex.addEventListener('click', () => {
+    btnTrophy.addEventListener('click', () => {
         codexDrawer.classList.add('hidden');
+        updateUserBadgeUI();
+        trophyDrawer.classList.toggle('hidden');
     });
+    btnCloseTrophy.addEventListener('click', () => trophyDrawer.classList.add('hidden'));
 
     // =========================================================================
-    // 9. SIMULATION UPDATE LOOP
+    // 11. SIMULATION UPDATE LOOP
     // =========================================================================
     function update(dt) {
+        if (state.phase === 'LOGIN') {
+            updateAndRenderLoginLattice(dt);
+            return;
+        }
+
         if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
         if (state.stunTimer > 0) state.stunTimer = Math.max(0, state.stunTimer - dt);
 
@@ -1283,7 +1664,7 @@
     }
 
     // =========================================================================
-    // 10. 2D CANVAS RENDERER
+    // 12. 2D CANVAS RENDERER
     // =========================================================================
     function drawRoundedRect(x, y, w, h, r) {
         const radius = Math.min(r, w / 2, h / 2);
@@ -1315,10 +1696,9 @@
 
         ctx.clearRect(0, 0, W, H);
 
-        // Subtle laboratory grid
         ctx.strokeStyle = 'rgba(56, 189, 248, 0.045)';
         ctx.lineWidth = 1;
-        const step = 46;
+        const step = 44;
         for (let x = (W % step) / 2; x < W; x += step) {
             ctx.beginPath();
             ctx.moveTo(x, 0);
@@ -1332,7 +1712,6 @@
             ctx.stroke();
         }
 
-        // Ambient drifting hexagonal benzene rings
         ctx.save();
         ctx.strokeStyle = 'rgba(56, 189, 248, 0.07)';
         ctx.lineWidth = 1.2;
@@ -1342,27 +1721,26 @@
         }
         ctx.restore();
 
-        // Live Bohr Atom Electron Shell Visualizer in Center-Background
         const activeEl = state.draggingFrom || state.hoveredElement || state.inspectedElement;
         if (activeEl && W >= 540) {
             const atomX = W * 0.45;
             const atomY = H * 0.5;
-            const baseR = Math.min(W, H) * 0.075;
-            const shellSpacing = activeEl.shells.length > 4 ? 15 : 22;
+            const baseR = Math.min(W, H) * 0.07;
+            const shellSpacing = activeEl.shells.length > 4 ? 14 : 20;
 
             ctx.save();
             ctx.globalAlpha = state.draggingFrom ? 0.34 : 0.2;
 
-            const nGrad = ctx.createRadialGradient(atomX, atomY, 2, atomX, atomY, 22);
+            const nGrad = ctx.createRadialGradient(atomX, atomY, 2, atomX, atomY, 20);
             nGrad.addColorStop(0, activeEl.accent);
             nGrad.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.fillStyle = nGrad;
             ctx.beginPath();
-            ctx.arc(atomX, atomY, 22, 0, Math.PI * 2);
+            ctx.arc(atomX, atomY, 20, 0, Math.PI * 2);
             ctx.fill();
 
             ctx.beginPath();
-            ctx.arc(atomX, atomY, 10, 0, Math.PI * 2);
+            ctx.arc(atomX, atomY, 9, 0, Math.PI * 2);
             ctx.fillStyle = activeEl.accent;
             ctx.fill();
 
@@ -1382,28 +1760,27 @@
                     const ey = atomY + Math.sin(theta) * orbitR;
 
                     ctx.beginPath();
-                    ctx.arc(ex, ey, 3.2, 0, Math.PI * 2);
+                    ctx.arc(ex, ey, 3, 0, Math.PI * 2);
                     ctx.fillStyle = '#ffffff';
                     ctx.fill();
                 }
             });
 
             const outerR = baseR + (activeEl.shells.length - 1) * shellSpacing;
-            ctx.font = '700 11px "JetBrains Mono", monospace';
+            ctx.font = '700 10.5px "JetBrains Mono", monospace';
             ctx.fillStyle = activeEl.accent;
             ctx.textAlign = 'center';
             ctx.fillText(
-                `BOHR MODEL: ${activeEl.name.toUpperCase()} (${activeEl.shells.join('-')} e⁻) • ${activeEl.atomicMass}`,
+                `BOHR SHELLS: ${activeEl.name.toUpperCase()} (${activeEl.shells.join('-')} e⁻) • ${activeEl.atomicMass}`,
                 atomX,
-                atomY + outerR + 20
+                atomY + outerR + 18
             );
             ctx.restore();
         }
 
-        // Column Headers
         if (state.elementNodes.length > 0) {
-            const headerY = Math.max(22, state.elementNodes[0].y - 14);
-            ctx.font = '700 11px "JetBrains Mono", monospace';
+            const headerY = Math.max(18, state.elementNodes[0].y - 10);
+            ctx.font = '700 10.5px "JetBrains Mono", monospace';
             ctx.textAlign = 'center';
 
             const e0 = state.elementNodes[0];
@@ -1429,19 +1806,19 @@
         ctx.bezierCurveTo(midX, y1, midX, y2, x2, y2);
 
         if (isDashed) {
-            ctx.setLineDash([9, 6]);
+            ctx.setLineDash([8, 5]);
             ctx.lineDashOffset = -performance.now() * 0.05;
         }
 
         ctx.strokeStyle = color;
-        ctx.lineWidth = isDashed ? 3.6 : 4.2;
+        ctx.lineWidth = isDashed ? 3.5 : 4;
         ctx.shadowColor = color;
-        ctx.shadowBlur = 14;
+        ctx.shadowBlur = 12;
         ctx.stroke();
 
         ctx.setLineDash([]);
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = 1.3;
         ctx.globalAlpha = 0.8;
         ctx.stroke();
         ctx.restore();
@@ -1454,9 +1831,7 @@
 
             if (elNode.symbolMatched) {
                 const sym = state.symbolNodes.find((s) => s.id === elNode.id);
-                if (sym) {
-                    drawEnergyBeam(sx, sy, sym.x, sym.y + sym.h * 0.5, elNode.accent, false);
-                }
+                if (sym) drawEnergyBeam(sx, sy, sym.x, sym.y + sym.h * 0.5, elNode.accent, false);
             }
 
             if (elNode.propertyMatched) {
@@ -1478,19 +1853,18 @@
 
             ctx.save();
             ctx.beginPath();
-            ctx.arc(state.pointer.x, state.pointer.y, 7.5, 0, Math.PI * 2);
+            ctx.arc(state.pointer.x, state.pointer.y, 7, 0, Math.PI * 2);
             ctx.fillStyle = src.accent;
             ctx.shadowColor = src.accent;
-            ctx.shadowBlur = 16;
+            ctx.shadowBlur = 14;
             ctx.fill();
             ctx.restore();
         }
     }
 
     function renderNodes() {
-        const compact = state.width < 680 || state.height < 560 || state.elementNodes.length >= 6;
+        const compact = state.width < 680 || state.height < 540 || state.elementNodes.length >= 6;
 
-        // --- Column 1: Element Cards ---
         for (const node of state.elementNodes) {
             const isSelected = state.draggingFrom && state.draggingFrom.id === node.id;
             const isHovered = state.hoveredElement && state.hoveredElement.id === node.id;
@@ -1498,13 +1872,13 @@
             ctx.save();
             if (node.pulse > 0) {
                 ctx.shadowColor = '#34d399';
-                ctx.shadowBlur = 24 * node.pulse;
+                ctx.shadowBlur = 22 * node.pulse;
             } else if (isSelected || isHovered) {
                 ctx.shadowColor = node.accent;
-                ctx.shadowBlur = 18;
+                ctx.shadowBlur = 16;
             }
 
-            drawRoundedRect(node.x, node.y, node.w, node.h, 11);
+            drawRoundedRect(node.x, node.y, node.w, node.h, 10);
             ctx.fillStyle = node.completed
                 ? 'rgba(6, 78, 59, 0.58)'
                 : isSelected || isHovered
@@ -1512,7 +1886,7 @@
                     : 'rgba(13, 21, 38, 0.92)';
             ctx.fill();
 
-            ctx.lineWidth = node.completed || isSelected ? 2.2 : 1.3;
+            ctx.lineWidth = node.completed || isSelected ? 2 : 1.2;
             ctx.strokeStyle = node.completed
                 ? '#34d399'
                 : isSelected || isHovered
@@ -1521,68 +1895,62 @@
             ctx.stroke();
             ctx.restore();
 
-            // Left accent bar
             ctx.save();
-            drawRoundedRect(node.x + 4, node.y + 5, 4, node.h - 10, 2);
+            drawRoundedRect(node.x + 3.5, node.y + 4, 3.5, node.h - 8, 2);
             ctx.fillStyle = node.completed ? '#34d399' : node.accent;
             ctx.fill();
             ctx.restore();
 
-            // Atomic number & mass
-            ctx.font = `700 ${compact ? 9.5 : 11}px "JetBrains Mono", monospace`;
+            ctx.font = `700 ${compact ? 9.5 : 10.5}px "JetBrains Mono", monospace`;
             ctx.fillStyle = node.accent;
             ctx.textAlign = 'left';
             ctx.fillText(
                 compact ? `#${node.atomicNumber}` : `#${node.atomicNumber} • ${node.atomicMass}`,
-                node.x + 14,
-                node.y + (compact ? 15 : 20)
+                node.x + 13,
+                node.y + (compact ? 14 : 18)
             );
 
-            // Element Name
-            ctx.font = `800 ${compact ? 13 : 15.5}px "Inter", sans-serif`;
+            ctx.font = `800 ${compact ? 13 : 15}px "Inter", sans-serif`;
             ctx.fillStyle = '#f8fafc';
-            ctx.fillText(node.name, node.x + 14, node.y + (compact ? 32 : 41));
+            ctx.fillText(node.name, node.x + 13, node.y + (compact ? 30 : 38));
 
-            if (!compact && node.h >= 64) {
-                ctx.font = '500 10.5px "Inter", sans-serif';
+            if (!compact && node.h >= 60) {
+                ctx.font = '500 10px "Inter", sans-serif';
                 ctx.fillStyle = '#94a3b8';
-                ctx.fillText(node.category, node.x + 14, node.y + 58);
+                ctx.fillText(node.category, node.x + 13, node.y + 53);
             }
 
-            // Bond status indicator dots
-            const dotY = node.y + node.h - (compact ? 9 : 12);
+            const dotY = node.y + node.h - (compact ? 8 : 10);
             ctx.beginPath();
-            ctx.arc(node.x + node.w - 26, dotY, 3.8, 0, Math.PI * 2);
+            ctx.arc(node.x + node.w - 24, dotY, 3.5, 0, Math.PI * 2);
             ctx.fillStyle = node.symbolMatched ? '#fbbf24' : 'rgba(148,163,184,0.25)';
             ctx.fill();
 
             ctx.beginPath();
-            ctx.arc(node.x + node.w - 15, dotY, 3.8, 0, Math.PI * 2);
+            ctx.arc(node.x + node.w - 14, dotY, 3.5, 0, Math.PI * 2);
             ctx.fillStyle = node.propertyMatched ? '#34d399' : 'rgba(148,163,184,0.25)';
             ctx.fill();
 
-            // Output Port
             ctx.beginPath();
-            ctx.arc(node.x + node.w, node.y + node.h * 0.5, 5.2, 0, Math.PI * 2);
+            ctx.arc(node.x + node.w, node.y + node.h * 0.5, 5, 0, Math.PI * 2);
             ctx.fillStyle = node.completed ? '#34d399' : node.accent;
             ctx.fill();
             ctx.strokeStyle = '#0f172a';
-            ctx.lineWidth = 1.5;
+            ctx.lineWidth = 1.4;
             ctx.stroke();
         }
 
-        // --- Column 2: Symbol Nodes ---
         for (const sym of state.symbolNodes) {
             ctx.save();
-            drawRoundedRect(sym.x, sym.y, sym.w, sym.h, 11);
+            drawRoundedRect(sym.x, sym.y, sym.w, sym.h, 10);
             ctx.fillStyle = sym.matched ? 'rgba(120, 53, 15, 0.48)' : 'rgba(13, 21, 38, 0.92)';
             ctx.fill();
-            ctx.lineWidth = sym.matched ? 2.2 : 1.3;
+            ctx.lineWidth = sym.matched ? 2 : 1.2;
             ctx.strokeStyle = sym.matched ? '#fbbf24' : 'rgba(251, 191, 36, 0.35)';
             ctx.stroke();
             ctx.restore();
 
-            ctx.font = `800 ${compact ? 17 : 23}px "JetBrains Mono", monospace`;
+            ctx.font = `800 ${compact ? 17 : 22}px "JetBrains Mono", monospace`;
             ctx.fillStyle = sym.matched ? '#fde68a' : '#fbbf24';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
@@ -1590,18 +1958,17 @@
             ctx.textBaseline = 'alphabetic';
 
             ctx.beginPath();
-            ctx.arc(sym.x, sym.y + sym.h * 0.5, 4.8, 0, Math.PI * 2);
+            ctx.arc(sym.x, sym.y + sym.h * 0.5, 4.5, 0, Math.PI * 2);
             ctx.fillStyle = sym.matched ? '#fbbf24' : '#64748b';
             ctx.fill();
         }
 
-        // --- Column 3: Property Nodes ---
         for (const prop of state.propertyNodes) {
             ctx.save();
-            drawRoundedRect(prop.x, prop.y, prop.w, prop.h, 11);
+            drawRoundedRect(prop.x, prop.y, prop.w, prop.h, 10);
             ctx.fillStyle = prop.matched ? 'rgba(6, 78, 59, 0.54)' : 'rgba(13, 21, 38, 0.92)';
             ctx.fill();
-            ctx.lineWidth = prop.matched ? 2.2 : 1.3;
+            ctx.lineWidth = prop.matched ? 2 : 1.2;
             ctx.strokeStyle = prop.matched ? '#34d399' : 'rgba(52, 211, 153, 0.32)';
             ctx.stroke();
             ctx.restore();
@@ -1611,22 +1978,22 @@
             ctx.fillStyle = prop.matched ? '#a7f3d0' : '#f1f5f9';
             ctx.fillText(
                 prop.propertyTitle,
-                prop.x + 13,
-                prop.y + (compact ? prop.h * 0.45 : prop.h * 0.43),
-                prop.w - 22
+                prop.x + 12,
+                prop.y + (compact ? prop.h * 0.44 : prop.h * 0.42),
+                prop.w - 20
             );
 
-            ctx.font = `500 ${compact ? 9 : 10.5}px "JetBrains Mono", monospace`;
+            ctx.font = `500 ${compact ? 9 : 10}px "JetBrains Mono", monospace`;
             ctx.fillStyle = prop.matched ? '#6ee7b7' : '#94a3b8';
             ctx.fillText(
                 prop.propertySub,
-                prop.x + 13,
+                prop.x + 12,
                 prop.y + (compact ? prop.h * 0.78 : prop.h * 0.74),
-                prop.w - 22
+                prop.w - 20
             );
 
             ctx.beginPath();
-            ctx.arc(prop.x, prop.y + prop.h * 0.5, 4.8, 0, Math.PI * 2);
+            ctx.arc(prop.x, prop.y + prop.h * 0.5, 4.5, 0, Math.PI * 2);
             ctx.fillStyle = prop.matched ? '#34d399' : '#64748b';
             ctx.fill();
         }
@@ -1638,21 +2005,21 @@
             ctx.translate(b.x, b.y);
 
             const baseColor = b.color || '#f43f5e';
-            const grad = ctx.createRadialGradient(0, 0, b.radius * 0.2, 0, 0, b.radius * 1.75);
+            const grad = ctx.createRadialGradient(0, 0, b.radius * 0.2, 0, 0, b.radius * 1.7);
             grad.addColorStop(0, baseColor + '88');
             grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
             ctx.fillStyle = grad;
             ctx.beginPath();
-            ctx.arc(0, 0, b.radius * 1.75, 0, Math.PI * 2);
+            ctx.arc(0, 0, b.radius * 1.7, 0, Math.PI * 2);
             ctx.fill();
 
             ctx.save();
             ctx.rotate(b.angle);
             ctx.strokeStyle = baseColor;
-            ctx.lineWidth = 2.2;
-            ctx.setLineDash([6, 4]);
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 4]);
             ctx.beginPath();
-            ctx.arc(0, 0, b.radius + 3.5, 0, Math.PI * 2);
+            ctx.arc(0, 0, b.radius + 3, 0, Math.PI * 2);
             ctx.stroke();
             ctx.restore();
 
@@ -1660,11 +2027,11 @@
             ctx.arc(0, 0, b.radius, 0, Math.PI * 2);
             ctx.fillStyle = b.label === 'γ-RAY' ? '#581c87' : '#881337';
             ctx.fill();
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 1.8;
             ctx.strokeStyle = '#fda4af';
             ctx.stroke();
 
-            ctx.font = '800 8.5px "JetBrains Mono", monospace';
+            ctx.font = '800 8px "JetBrains Mono", monospace';
             ctx.fillStyle = '#ffe4e6';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
@@ -1681,7 +2048,7 @@
             ctx.beginPath();
             ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
             ctx.strokeStyle = sw.color;
-            ctx.lineWidth = 2.5;
+            ctx.lineWidth = 2.2;
             ctx.stroke();
             ctx.restore();
         }
@@ -1699,25 +2066,24 @@
         for (const ft of state.floatingTexts) {
             ctx.save();
             ctx.globalAlpha = ft.alpha;
-            ctx.font = '800 12px "JetBrains Mono", monospace';
+            ctx.font = '800 11.5px "JetBrains Mono", monospace';
             ctx.textAlign = 'center';
             ctx.fillStyle = ft.color;
             ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
-            ctx.shadowBlur = 6;
+            ctx.shadowBlur = 5;
             ctx.fillText(ft.text, ft.x, ft.y);
             ctx.restore();
         }
 
-        // Bottom Chemistry Lab Status / Fact Bar
         const W = state.width;
         const H = state.height;
-        const barH = 34;
-        const barY = H - barH - 10;
-        const barX = Math.max(14, W * 0.035);
+        const barH = 30;
+        const barY = H - barH - 8;
+        const barX = Math.max(12, W * 0.025);
         const barW = W - barX * 2;
 
         ctx.save();
-        drawRoundedRect(barX, barY, barW, barH, 9);
+        drawRoundedRect(barX, barY, barW, barH, 8);
         ctx.fillStyle =
             state.stunTimer > 0 ? 'rgba(136, 19, 55, 0.88)' : 'rgba(11, 19, 36, 0.92)';
         ctx.fill();
@@ -1726,18 +2092,18 @@
             state.stunTimer > 0 ? 'rgba(251, 113, 133, 0.65)' : 'rgba(56, 189, 248, 0.28)';
         ctx.stroke();
 
-        ctx.font = `${W < 640 ? 11 : 12.5}px "Inter", sans-serif`;
+        ctx.font = `${W < 640 ? 10.5 : 12}px "Inter", sans-serif`;
         ctx.fillStyle = state.stunTimer > 0 ? '#fecdd3' : '#e2e8f0';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(state.statusBanner, W * 0.5, barY + barH * 0.5, barW - 24);
+        ctx.fillText(state.statusBanner, W * 0.5, barY + barH * 0.5, barW - 20);
         ctx.restore();
     }
 
     function render() {
         ctx.save();
         if (state.shakeTimer > 0) {
-            const mag = state.shakeTimer * 18;
+            const mag = state.shakeTimer * 16;
             ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
         }
 
@@ -1751,7 +2117,7 @@
     }
 
     // =========================================================================
-    // 11. RESIZE & MAIN ANIMATION LOOP
+    // 13. RESIZE & MAIN ANIMATION LOOP
     // =========================================================================
     function resizeCanvas() {
         const rect = wrapper.getBoundingClientRect();
@@ -1763,6 +2129,11 @@
         canvas.height = Math.floor(state.height * state.dpr);
         ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
 
+        if (loginBgCanvas) {
+            loginBgCanvas.width = window.innerWidth;
+            loginBgCanvas.height = window.innerHeight;
+        }
+
         computeLayout();
     }
 
@@ -1773,7 +2144,9 @@
         lastTimestamp = timestamp;
 
         update(dt);
-        render();
+        if (state.phase !== 'LOGIN') {
+            render();
+        }
 
         requestAnimationFrame(gameLoop);
     }
@@ -1782,6 +2155,7 @@
 
     window.onload = function () {
         resizeCanvas();
+        initLoginLattice();
         initAmbientMolecules();
         const previewItems = ELEMENT_POOLS.level1;
         populateCodex(previewItems);
