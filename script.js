@@ -6,7 +6,7 @@
     // =========================================================================
     const LEVEL_BADGES = {
         1: {
-            id: 'L1_INITIATE',
+            id: 'L1_INITIATES',
             title: 'VALENCE INITIATE',
             subtitle: 'Mastered Core Atomic Bonds • Level 01',
             tier: 'BRONZE-CYAN TIER',
@@ -17,7 +17,7 @@
             emblemType: 'atom'
         },
         2: {
-            id: 'L2_NAVIGATOR',
+            id: 'L2_NAVIGATORS',
             title: 'ION NAVIGATOR',
             subtitle: 'Evaded Contaminant Surge • Level 02',
             tier: 'SOLAR-AMBER TIER',
