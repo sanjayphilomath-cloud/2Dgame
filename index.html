@@ -1,538 +1,270 @@
-<!DOCTYPE html>
-<html lang="en">
+<ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(30 12 12)" />
+<ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-30 12 12)" />
+</svg>
+</div>
+<div>
+    <div class="flex items-center gap-1.5">
+        <span class="font-extrabold tracking-tight text-xs sm:text-sm text-white">G0391: Chemistry
+            Match</span>
+        <span id="hud-level-badge"
+            class="px-1.5 py-0.5 text-[10px] font-mono-tech font-bold uppercase rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+            Level 1
+        </span>
+    </div>
+    <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
+        <span id="hud-user-badge" class="text-cyan-300 font-semibold">[QTM] Guest Chemist</span>
+        <span>•</span>
+        <span id="hud-best-score" class="font-mono-tech text-amber-300">Best: 0</span>
+        <span>•</span>
+        <span id="hud-badges-count" class="font-mono-tech text-emerald-300">Badges: 0/3</span>
+    </div>
+</div>
+</div>
 
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>G0391: Chemistry Match — Quantum Lab Edition</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="style.css" />
-</head>
-
-<body>
-    <div id="app-shell">
-        <!-- =====================================================================
-         SCREEN 1: FULL-BLEED ZERO-SPACE QUANTUM LAB LOGIN PORTAL
-         ===================================================================== -->
-        <section id="login-screen" class="fixed inset-0 z-50 flex flex-col overflow-y-auto login-backdrop">
-            <!-- Interactive Molecular Network Canvas behind Login -->
-            <canvas id="login-bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
-
-            <!-- Full-Viewport Split Container (Zero Side Waste) -->
-            <div class="relative z-10 flex-1 w-full h-full grid grid-cols-1 lg:grid-cols-12">
-                <!-- LEFT DECK (7 Cols): Live Chemistry Reactor Briefing & Element Showcase -->
-                <div
-                    class="lg:col-span-7 flex flex-col justify-between p-5 sm:p-8 lg:p-10 border-b lg:border-b-0 lg:border-r border-cyan-500/20 bg-slate-950/45 backdrop-blur-md">
-                    <!-- Top Facility Header -->
-                    <div class="flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-3">
-                            <div
-                                class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-400 via-teal-400 to-emerald-500 flex items-center justify-center shadow-lg shadow-cyan-500/30 animate-float">
-                                <svg class="w-6 h-6 text-slate-950" viewBox="0 0 24 24" fill="none"
-                                    stroke="currentColor" stroke-width="2.2">
-                                    <circle cx="12" cy="12" r="2.4" fill="currentColor" />
-                                    <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(30 12 12)" />
-                                    <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(-30 12 12)" />
-                                    <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(90 12 12)" />
-                                </svg>
-                            </div>
-                            <div>
-                                <div
-                                    class="text-[11px] font-mono-tech font-bold uppercase tracking-widest text-cyan-400">
-                                    Quantum Synthesis Facility • G0391
-                                </div>
-                                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-                                    Chemistry Match
-                                </h1>
-                            </div>
-                        </div>
-                        <span
-                            class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-mono-tech font-bold">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                            REACTOR ONLINE
-                        </span>
-                    </div>
-
-                    <!-- Center Interactive Periodic Tile Preview & Game Mechanics -->
-                    <div class="my-5 space-y-4">
-                        <p class="text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">
-                            Stabilize volatile elements by forging plasma tethers between <span
-                                class="text-cyan-300 font-bold">Elements</span>, <span
-                                class="text-amber-300 font-bold">Periodic Symbols</span>, and <span
-                                class="text-emerald-300 font-bold">Chemical Properties</span> while inspecting live
-                            <span class="text-fuchsia-300 font-bold">Bohr Electron Shells</span>.
-                        </p>
-
-                        <!-- Live Sample Periodic Tiles Strip -->
-                        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                            <div class="p-2.5 rounded-xl bg-slate-900/90 border border-cyan-500/35 text-center">
-                                <div class="text-[10px] font-mono-tech text-cyan-400 text-left">1</div>
-                                <div class="text-lg font-mono-tech font-extrabold text-white">H</div>
-                                <div class="text-[10px] text-slate-400 truncate">Hydrogen</div>
-                            </div>
-                            <div class="p-2.5 rounded-xl bg-slate-900/90 border border-emerald-500/35 text-center">
-                                <div class="text-[10px] font-mono-tech text-emerald-400 text-left">8</div>
-                                <div class="text-lg font-mono-tech font-extrabold text-white">O</div>
-                                <div class="text-[10px] text-slate-400 truncate">Oxygen</div>
-                            </div>
-                            <div class="p-2.5 rounded-xl bg-slate-900/90 border border-amber-500/35 text-center">
-                                <div class="text-[10px] font-mono-tech text-amber-400 text-left">79</div>
-                                <div class="text-lg font-mono-tech font-extrabold text-white">Au</div>
-                                <div class="text-[10px] text-slate-400 truncate">Gold</div>
-                            </div>
-                            <div class="p-2.5 rounded-xl bg-slate-900/90 border border-rose-500/35 text-center">
-                                <div class="text-[10px] font-mono-tech text-rose-400 text-left">11</div>
-                                <div class="text-lg font-mono-tech font-extrabold text-white">Na</div>
-                                <div class="text-[10px] text-slate-400 truncate">Sodium</div>
-                            </div>
-                            <div class="p-2.5 rounded-xl bg-slate-900/90 border border-orange-500/35 text-center">
-                                <div class="text-[10px] font-mono-tech text-orange-400 text-left">26</div>
-                                <div class="text-lg font-mono-tech font-extrabold text-white">Fe</div>
-                                <div class="text-[10px] text-slate-400 truncate">Iron</div>
-                            </div>
-                            <div class="p-2.5 rounded-xl bg-slate-900/90 border border-fuchsia-500/45 text-center">
-                                <div class="text-[10px] font-mono-tech text-fuchsia-400 text-left">92</div>
-                                <div class="text-lg font-mono-tech font-extrabold text-white">U</div>
-                                <div class="text-[10px] text-slate-400 truncate">Uranium</div>
-                            </div>
-                        </div>
-
-                        <!-- 3-Stage Progression & Scratch-Card Badge Info -->
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                            <div class="p-3 rounded-xl bg-slate-900/85 border border-cyan-500/30">
-                                <div
-                                    class="flex items-center justify-between text-[10px] font-mono-tech font-bold text-cyan-400 mb-1">
-                                    <span>STAGE 01</span>
-                                    <span>UNTIMED</span>
-                                </div>
-                                <div class="text-xs font-bold text-white">Training Lab</div>
-                                <div class="text-[11px] text-slate-400 mt-0.5">4 Elements • Scratch-Card Badge</div>
-                            </div>
-                            <div class="p-3 rounded-xl bg-slate-900/85 border border-amber-500/30">
-                                <div
-                                    class="flex items-center justify-between text-[10px] font-mono-tech font-bold text-amber-400 mb-1">
-                                    <span>STAGE 02</span>
-                                    <span>45s • IONS</span>
-                                </div>
-                                <div class="text-xs font-bold text-white">Accelerated Reactor</div>
-                                <div class="text-[11px] text-slate-400 mt-0.5">5 Elements • Patrol Blockers</div>
-                            </div>
-                            <div class="p-3 rounded-xl bg-slate-900/85 border border-fuchsia-500/40">
-                                <div
-                                    class="flex items-center justify-between text-[10px] font-mono-tech font-bold text-fuchsia-400 mb-1">
-                                    <span>STAGE 03</span>
-                                    <span>50s • γ-RAY</span>
-                                </div>
-                                <div class="text-xs font-bold text-white">Fusion Overdrive</div>
-                                <div class="text-[11px] text-slate-400 mt-0.5">6 Elements • Diagonal Surge</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Bottom Telemetry Footer -->
-                    <div
-                        class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800/80 text-[11px] font-mono-tech text-slate-400">
-                        <span>BOHR SHELL ENGINE v3.0</span>
-                        <span class="text-cyan-300">SCRATCH-CARD ACHIEVEMENT SYSTEM ACTIVE</span>
-                    </div>
-                </div>
-
-                <!-- RIGHT DECK (5 Cols): Flush Chemist Authentication Terminal -->
-                <div
-                    class="lg:col-span-5 flex flex-col justify-center p-5 sm:p-8 lg:p-10 bg-slate-950/80 backdrop-blur-xl">
-                    <div class="w-full max-w-md mx-auto">
-                        <div class="mb-5">
-                            <span
-                                class="inline-block px-2.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-[10px] font-mono-tech font-bold uppercase tracking-widest mb-1.5">
-                                Security Clearance Gate
-                            </span>
-                            <h2 class="text-xl sm:text-2xl font-extrabold text-white">Chemist Access Portal</h2>
-                            <p class="text-xs text-slate-400 mt-0.5">Sign in to save your high scores &amp; scratch-card
-                                badges</p>
-                        </div>
-
-                        <form id="login-form" class="space-y-4">
-                            <div>
-                                <label for="input-chemist-name"
-                                    class="block text-[11px] font-mono-tech font-bold uppercase tracking-wider text-cyan-300 mb-1">
-                                    Researcher Name / Callsign
-                                </label>
-                                <div class="relative">
-                                    <input id="input-chemist-name" type="text" maxlength="20" required
-                                        placeholder="e.g., Dr. Curie, QuantumAlex..."
-                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 transition" />
-                                    <span
-                                        class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono-tech text-cyan-400">REQ</span>
-                                </div>
-                            </div>
-
-                            <div>
-                                <label for="input-lab-code"
-                                    class="block text-[11px] font-mono-tech font-bold uppercase tracking-wider text-cyan-300 mb-1">
-                                    Lab Passcode / Section ID
-                                </label>
-                                <input id="input-lab-code" type="password" maxlength="16"
-                                    placeholder="Optional passcode (blank for Open Lab)"
-                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 transition" />
-                            </div>
-
-                            <div>
-                                <span
-                                    class="block text-[11px] font-mono-tech font-bold uppercase tracking-wider text-cyan-300 mb-1.5">
-                                    Select Research Division Crest
-                                </span>
-                                <div id="avatar-selector" class="grid grid-cols-4 gap-2">
-                                    <button type="button" data-code="QTM" data-division="Quantum"
-                                        class="avatar-chip active p-2.5 rounded-xl bg-slate-900 border border-cyan-400 flex flex-col items-center cursor-pointer transition">
-                                        <svg class="w-5 h-5 text-cyan-300 mb-1" viewBox="0 0 24 24" fill="none"
-                                            stroke="currentColor" stroke-width="2">
-                                            <circle cx="12" cy="12" r="2" fill="currentColor" />
-                                            <ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(25 12 12)" />
-                                            <ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-25 12 12)" />
-                                        </svg>
-                                        <span class="text-[10px] font-mono-tech font-bold text-cyan-300">Quantum</span>
-                                    </button>
-                                    <button type="button" data-code="SYN" data-division="Synthesis"
-                                        class="avatar-chip p-2.5 rounded-xl bg-slate-900 border border-slate-700 flex flex-col items-center cursor-pointer transition">
-                                        <svg class="w-5 h-5 text-emerald-300 mb-1" viewBox="0 0 24 24" fill="none"
-                                            stroke="currentColor" stroke-width="2">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M9 3h6M10 3v5l-4.5 8.5A2 2 0 007.3 19h9.4a2 2 0 001.8-2.5L14 8V3" />
-                                            <path d="M7.5 14h9" stroke-dasharray="2 2" />
-                                        </svg>
-                                        <span
-                                            class="text-[10px] font-mono-tech font-bold text-slate-300">Synthesis</span>
-                                    </button>
-                                    <button type="button" data-code="NUC" data-division="Nuclear"
-                                        class="avatar-chip p-2.5 rounded-xl bg-slate-900 border border-slate-700 flex flex-col items-center cursor-pointer transition">
-                                        <svg class="w-5 h-5 text-amber-300 mb-1" viewBox="0 0 24 24" fill="none"
-                                            stroke="currentColor" stroke-width="2">
-                                            <circle cx="12" cy="12" r="2.2" fill="currentColor" />
-                                            <path
-                                                d="M12 4a8 8 0 016.9 4l-3.4 2A4 4 0 0012 8V4zM5.1 8A8 8 0 0112 4v4a4 4 0 00-3.5 2L5.1 8zM12 20a8 8 0 01-6.9-4l3.4-2a4 4 0 007 0l3.4 2A8 8 0 0112 20z" />
-                                        </svg>
-                                        <span class="text-[10px] font-mono-tech font-bold text-slate-300">Nuclear</span>
-                                    </button>
-                                    <button type="button" data-code="PLS" data-division="Plasma"
-                                        class="avatar-chip p-2.5 rounded-xl bg-slate-900 border border-slate-700 flex flex-col items-center cursor-pointer transition">
-                                        <svg class="w-5 h-5 text-fuchsia-300 mb-1" viewBox="0 0 24 24" fill="none"
-                                            stroke="currentColor" stroke-width="2">
-                                            <polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2" />
-                                        </svg>
-                                        <span class="text-[10px] font-mono-tech font-bold text-slate-300">Plasma</span>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <p id="login-error" class="hidden text-xs text-rose-400 font-semibold text-center"></p>
-
-                            <div class="pt-1 flex flex-col sm:flex-row gap-2">
-                                <button type="submit"
-                                    class="flex-1 py-3 px-4 rounded-xl btn-primary font-extrabold text-slate-950 text-sm tracking-wide cursor-pointer">
-                                    Initialize Lab Session →
-                                </button>
-                                <button type="button" id="btn-guest-login"
-                                    class="py-3 px-4 rounded-xl btn-secondary font-semibold text-slate-200 text-xs cursor-pointer">
-                                    Guest Mode
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- =====================================================================
-         TOP HUD BAR
-         ===================================================================== -->
-        <header id="hud-bar"
-            class="w-full px-3 sm:px-5 py-1.5 bg-slate-950/95 border-b border-cyan-950/80 flex flex-wrap items-center justify-between gap-2 z-20 shrink-0">
-            <div class="flex items-center gap-2">
-                <div
-                    class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 via-teal-400 to-emerald-500 flex items-center justify-center shadow-md shadow-cyan-500/20 shrink-0">
-                    <svg class="w-4 h-4 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2.3">
-                        <circle cx="12" cy="12" r="2.2" fill="currentColor" />
-                        <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(30 12 12)" />
-                        <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-30 12 12)" />
-                    </svg>
-                </div>
-                <div>
-                    <div class="flex items-center gap-1.5">
-                        <span class="font-extrabold tracking-tight text-xs sm:text-sm text-white">G0391: Chemistry
-                            Match</span>
-                        <span id="hud-level-badge"
-                            class="px-1.5 py-0.5 text-[10px] font-mono-tech font-bold uppercase rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
-                            Level 1
-                        </span>
-                    </div>
-                    <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
-                        <span id="hud-user-badge" class="text-cyan-300 font-semibold">[QTM] Guest Chemist</span>
-                        <span>•</span>
-                        <span id="hud-best-score" class="font-mono-tech text-amber-300">Best: 0</span>
-                        <span>•</span>
-                        <span id="hud-badges-count" class="font-mono-tech text-emerald-300">Badges: 0/3</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-1.5 sm:gap-2">
-                <div class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2.2">
-                        <circle cx="6" cy="12" r="3" />
-                        <circle cx="18" cy="6" r="3" />
-                        <circle cx="18" cy="18" r="3" />
-                        <path d="M8.7 10.7l6.6-3.4M8.7 13.3l6.6 3.4" />
-                    </svg>
-                    <span id="hud-matches" class="font-mono-tech font-bold text-xs text-emerald-400">0/4</span>
-                </div>
-
-                <div class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 flex items-center gap-1">
-                    <svg class="w-3.5 h-3.5 text-fuchsia-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2.2">
-                        <polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2" />
-                    </svg>
-                    <span id="hud-combo" class="font-mono-tech font-extrabold text-xs text-fuchsia-400">1.0x</span>
-                </div>
-
-                <div class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2.2">
-                        <polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.8 5.8 21 7 14 2 9.3 9 8.5 12 2" />
-                    </svg>
-                    <span id="hud-score" class="font-mono-tech font-bold text-xs text-amber-300">0</span>
-                </div>
-
-                <div id="hud-timer-box"
-                    class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2.2">
-                        <circle cx="12" cy="13" r="8" />
-                        <path d="M12 9v4l2.5 2.5M9 2h6" />
-                    </svg>
-                    <span id="hud-timer" class="font-mono-tech font-bold text-xs text-cyan-300">UNTIMED</span>
-                </div>
-
-                <div class="flex items-center gap-1">
-                    <button id="btn-trophy" title="Achievement Vault"
-                        class="px-2 py-1.5 rounded-lg btn-secondary text-xs font-semibold text-amber-300 flex items-center gap-1 cursor-pointer">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2.2">
-                            <path
-                                d="M6 9H4.5a2.5 2.5 0 010-5H6M18 9h1.5a2.5 2.5 0 000-5H18M6 4h12v6a6 6 0 01-12 0V4zM12 16v4M8 20h8" />
-                        </svg>
-                        <span class="hidden lg:inline">Badges</span>
-                    </button>
-
-                    <button id="btn-codex" title="Periodic Lab Blueprint"
-                        class="px-2 py-1.5 rounded-lg btn-secondary text-xs font-semibold text-cyan-300 flex items-center gap-1 cursor-pointer">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2.2">
-                            <rect x="3" y="4" width="18" height="16" rx="2" />
-                            <path d="M7 8h4v4H7zM14 9h3M14 13h3M7 16h10" />
-                        </svg>
-                        <span class="hidden lg:inline">Guide</span>
-                    </button>
-
-                    <button id="btn-audio" title="Toggle Audio"
-                        class="p-1.5 rounded-lg btn-secondary text-slate-200 cursor-pointer">
-                        <svg id="icon-sound-on" class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor"
-                            stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07" />
-                        </svg>
-                        <svg id="icon-sound-off" class="w-3.5 h-3.5 text-slate-500 hidden" fill="none"
-                            stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
-                        </svg>
-                    </button>
-
-                    <button id="btn-restart" title="Restart Level"
-                        class="p-1.5 rounded-lg btn-secondary text-amber-400 cursor-pointer">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3"
-                            viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                        </svg>
-                    </button>
-
-                    <button id="btn-logout" title="Switch Researcher"
-                        class="p-1.5 rounded-lg btn-secondary text-rose-300 cursor-pointer">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2"
-                            viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </header>
-
-        <!-- INTERACTIVE 2D CANVAS STAGE -->
-        <main id="canvas-wrapper">
-            <canvas id="game-canvas"></canvas>
-
-            <!-- Periodic Reference Drawer -->
-            <div id="codex-drawer"
-                class="hidden absolute top-2 right-2 z-25 w-72 max-w-[92vw] glass-panel rounded-xl p-3 text-left shadow-2xl">
-                <div class="flex items-center justify-between border-b border-slate-700/80 pb-1.5 mb-2">
-                    <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-cyan-300">Periodic
-                        Blueprint</span>
-                    <button id="btn-close-codex"
-                        class="text-slate-400 hover:text-white text-xs font-bold px-1.5 py-0.5 rounded bg-slate-800 cursor-pointer">✕</button>
-                </div>
-                <div id="codex-list" class="space-y-1.5 max-h-64 overflow-y-auto pr-1 text-xs"></div>
-            </div>
-
-            <!-- Achievement Vault Drawer -->
-            <div id="trophy-drawer"
-                class="hidden absolute top-2 right-2 z-25 w-80 max-w-[92vw] glass-panel rounded-xl p-3 text-left shadow-2xl">
-                <div class="flex items-center justify-between border-b border-slate-700/80 pb-1.5 mb-2">
-                    <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-amber-300">Earned
-                        Lab Badges</span>
-                    <button id="btn-close-trophy"
-                        class="text-slate-400 hover:text-white text-xs font-bold px-1.5 py-0.5 rounded bg-slate-800 cursor-pointer">✕</button>
-                </div>
-                <div id="trophy-list" class="space-y-2 text-xs"></div>
-            </div>
-
-            <!-- Stage Select Modal -->
-            <div id="modal-start"
-                class="hidden absolute inset-0 z-30 flex items-center justify-center p-3 bg-slate-950/75 backdrop-blur-sm">
-                <div class="glass-panel max-w-2xl w-full rounded-2xl p-5 sm:p-6 text-center">
-                    <div id="welcome-user-pill"
-                        class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-[11px] font-mono-tech font-bold uppercase tracking-wider mb-2">
-                        [QTM] Welcome, Chemist
-                    </div>
-                    <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white mb-1">
-                        Select Synthesis Stage
-                    </h2>
-                    <p class="text-slate-300 text-xs mb-4 leading-relaxed max-w-lg mx-auto">
-                        Drag plasma tethers from <span class="text-cyan-300 font-semibold">Elements</span> to both their
-                        <span class="text-amber-300 font-semibold">Symbols</span> and <span
-                            class="text-emerald-300 font-semibold">Properties</span> to unlock Scratch-Card Lab Badges!
-                    </p>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4 text-left">
-                        <div class="p-3 rounded-xl bg-slate-900/90 border border-cyan-500/35">
-                            <div class="flex items-center justify-between mb-1">
-                                <span class="text-[11px] font-mono-tech font-bold text-cyan-400 uppercase">Level
-                                    01</span>
-                                <span
-                                    class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">Untimed</span>
-                            </div>
-                            <div class="font-bold text-white text-xs sm:text-sm mb-0.5">Training Lab</div>
-                            <p class="text-[11px] text-slate-400 leading-snug">4 elements • Unlocks <span
-                                    class="text-cyan-300">Valence Initiate</span> badge.</p>
-                        </div>
-
-                        <div class="p-3 rounded-xl bg-slate-900/90 border border-amber-500/35">
-                            <div class="flex items-center justify-between mb-1">
-                                <span class="text-[11px] font-mono-tech font-bold text-amber-400 uppercase">Level
-                                    02</span>
-                                <span
-                                    class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-semibold">45s
-                                    + Ions</span>
-                            </div>
-                            <div class="font-bold text-white text-xs sm:text-sm mb-0.5">Accelerated Reactor</div>
-                            <p class="text-[11px] text-slate-400 leading-snug">5 elements • Unlocks <span
-                                    class="text-amber-300">Ion Navigator</span> badge.</p>
-                        </div>
-
-                        <div class="p-3 rounded-xl bg-slate-900/90 border border-fuchsia-500/45">
-                            <div class="flex items-center justify-between mb-1">
-                                <span class="text-[11px] font-mono-tech font-bold text-fuchsia-400 uppercase">Level
-                                    03</span>
-                                <span
-                                    class="text-[10px] px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300 font-semibold">50s
-                                    + Gamma</span>
-                            </div>
-                            <div class="font-bold text-white text-xs sm:text-sm mb-0.5">Fusion Overdrive</div>
-                            <p class="text-[11px] text-slate-400 leading-snug">6 elements • Unlocks <span
-                                    class="text-fuchsia-300">Quantum Alchemist</span> badge.</p>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center justify-center gap-2">
-                        <button id="btn-start-l1"
-                            class="px-4 py-2.5 rounded-xl btn-primary font-bold text-slate-950 text-xs sm:text-sm cursor-pointer">
-                            Start Level 1
-                        </button>
-                        <button id="btn-start-l2"
-                            class="px-3.5 py-2.5 rounded-xl btn-secondary font-semibold text-amber-300 text-xs sm:text-sm cursor-pointer">
-                            Level 2: Reactor
-                        </button>
-                        <button id="btn-start-l3"
-                            class="px-3.5 py-2.5 rounded-xl btn-secondary font-semibold text-fuchsia-300 border-fuchsia-500/40 text-xs sm:text-sm cursor-pointer">
-                            Level 3: Overdrive
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Level Complete / Scratch-Card Badge Reward / Outcome Modal -->
-            <div id="modal-outcome"
-                class="hidden absolute inset-0 z-30 flex items-center justify-center p-3 bg-slate-950/80 backdrop-blur-sm">
-                <div class="glass-panel max-w-md w-full rounded-2xl p-5 text-center">
-                    <div id="outcome-badge"
-                        class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-mono-tech font-bold uppercase tracking-wider mb-1.5">
-                        Synthesis Complete
-                    </div>
-                    <h2 id="outcome-title" class="text-xl sm:text-2xl font-extrabold text-white mb-1">
-                        Training Lab Cleared!
-                    </h2>
-                    <p id="outcome-desc" class="text-xs text-slate-300 mb-3">
-                        All elements successfully bonded.
-                    </p>
-
-                    <!-- Interactive Scratch-Card Achievement Badge Container -->
-                    <div id="scratch-card-section" class="mb-3.5">
-                        <div
-                            class="flex items-center justify-between text-[10px] font-mono-tech uppercase tracking-wider text-amber-300 mb-1 px-1">
-                            <span>Scratch Foil to Reveal Achievement Badge</span>
-                            <span id="scratch-progress-label">0% Scratched</span>
-                        </div>
-                        <div
-                            class="relative w-full h-36 rounded-xl overflow-hidden border-2 border-amber-400/50 shadow-lg bg-slate-900">
-                            <canvas id="badge-reveal-canvas" class="absolute inset-0 w-full h-full"></canvas>
-                            <canvas id="scratch-foil-canvas"
-                                class="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing"></canvas>
-                        </div>
-                    </div>
-
-                    <!-- Telemetry Summary -->
-                    <div class="grid grid-cols-3 gap-2 mb-4">
-                        <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-800">
-                            <div class="text-[10px] text-slate-400 uppercase font-semibold">Score</div>
-                            <div id="outcome-score" class="font-mono-tech font-extrabold text-base text-amber-300">0
-                            </div>
-                        </div>
-                        <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-800">
-                            <div class="text-[10px] text-slate-400 uppercase font-semibold">Accuracy</div>
-                            <div id="outcome-accuracy" class="font-mono-tech font-extrabold text-base text-cyan-300">
-                                100%</div>
-                        </div>
-                        <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-800">
-                            <div class="text-[10px] text-slate-400 uppercase font-semibold">Rank</div>
-                            <div id="outcome-rank" class="font-mono-tech font-extrabold text-base text-emerald-400">S
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="outcome-actions" class="flex flex-wrap items-center justify-center gap-2"></div>
-                </div>
-            </div>
-        </main>
+<div class="flex items-center gap-1.5 sm:gap-2">
+    <div class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.2">
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="6" r="3" />
+            <circle cx="18" cy="18" r="3" />
+            <path d="M8.7 10.7l6.6-3.4M8.7 13.3l6.6 3.4" />
+        </svg>
+        <span id="hud-matches" class="font-mono-tech font-bold text-xs text-emerald-400">0/4</span>
     </div>
 
-    <script src="script.js"></script>
+    <div class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 flex items-center gap-1">
+        <svg class="w-3.5 h-3.5 text-fuchsia-400" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.2">
+            <polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2" />
+        </svg>
+        <span id="hud-combo" class="font-mono-tech font-extrabold text-xs text-fuchsia-400">1.0x</span>
+    </div>
+
+    <div class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.2">
+            <polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.8 5.8 21 7 14 2 9.3 9 8.5 12 2" />
+        </svg>
+        <span id="hud-score" class="font-mono-tech font-bold text-xs text-amber-300">0</span>
+    </div>
+
+    <div id="hud-timer-box" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="13" r="8" />
+            <path d="M12 9v4l2.5 2.5M9 2h6" />
+        </svg>
+        <span id="hud-timer" class="font-mono-tech font-bold text-xs text-cyan-300">UNTIMED</span>
+    </div>
+
+    <div class="flex items-center gap-1">
+        <button id="btn-trophy" title="Achievement Vault"
+            class="px-2 py-1.5 rounded-lg btn-secondary text-xs font-semibold text-amber-300 flex items-center gap-1 cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path
+                    d="M6 9H4.5a2.5 2.5 0 010-5H6M18 9h1.5a2.5 2.5 0 000-5H18M6 4h12v6a6 6 0 01-12 0V4zM12 16v4M8 20h8" />
+            </svg>
+            <span class="hidden lg:inline">Badges</span>
+        </button>
+
+        <button id="btn-codex" title="Periodic Lab Blueprint"
+            class="px-2 py-1.5 rounded-lg btn-secondary text-xs font-semibold text-cyan-300 flex items-center gap-1 cursor-pointer">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path d="M7 8h4v4H7zM14 9h3M14 13h3M7 16h10" />
+            </svg>
+            <span class="hidden lg:inline">Guide</span>
+        </button>
+
+        <button id="btn-audio" title="Toggle Audio"
+            class="p-1.5 rounded-lg btn-secondary text-slate-200 cursor-pointer">
+            <svg id="icon-sound-on" class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor"
+                stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07" />
+            </svg>
+            <svg id="icon-sound-off" class="w-3.5 h-3.5 text-slate-500 hidden" fill="none" stroke="currentColor"
+                stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+            </svg>
+        </button>
+
+        <button id="btn-restart" title="Restart Level"
+            class="p-1.5 rounded-lg btn-secondary text-amber-400 cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+        </button>
+
+        <button id="btn-logout" title="Switch Researcher"
+            class="p-1.5 rounded-lg btn-secondary text-rose-300 cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+            </svg>
+        </button>
+    </div>
+</div>
+</header>
+
+<!-- INTERACTIVE 2D CANVAS STAGE -->
+<main id="canvas-wrapper">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Periodic Reference Drawer -->
+    <div id="codex-drawer"
+        class="hidden absolute top-2 right-2 z-25 w-72 max-w-[92vw] glass-panel rounded-xl p-3 text-left shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-700/80 pb-1.5 mb-2">
+            <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-cyan-300">Periodic
+                Blueprint</span>
+            <button id="btn-close-codex"
+                class="text-slate-400 hover:text-white text-xs font-bold px-1.5 py-0.5 rounded bg-slate-800 cursor-pointer">✕</button>
+        </div>
+        <div id="codex-list" class="space-y-1.5 max-h-64 overflow-y-auto pr-1 text-xs"></div>
+    </div>
+
+    <!-- Achievement Vault Drawer -->
+    <div id="trophy-drawer"
+        class="hidden absolute top-2 right-2 z-25 w-80 max-w-[92vw] glass-panel rounded-xl p-3 text-left shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-700/80 pb-1.5 mb-2">
+            <span class="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-amber-300">Earned
+                Lab Badges</span>
+            <button id="btn-close-trophy"
+                class="text-slate-400 hover:text-white text-xs font-bold px-1.5 py-0.5 rounded bg-slate-800 cursor-pointer">✕</button>
+        </div>
+        <div id="trophy-list" class="space-y-2 text-xs"></div>
+    </div>
+
+    <!-- Stage Select Modal -->
+    <div id="modal-start"
+        class="hidden absolute inset-0 z-30 flex items-center justify-center p-3 bg-slate-950/75 backdrop-blur-sm">
+        <div class="glass-panel max-w-2xl w-full rounded-2xl p-5 sm:p-6 text-center">
+            <div id="welcome-user-pill"
+                class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-[11px] font-mono-tech font-bold uppercase tracking-wider mb-2">
+                [QTM] Welcome, Chemist
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white mb-1">
+                Select Synthesis Stage
+            </h2>
+            <p class="text-slate-300 text-xs mb-4 leading-relaxed max-w-lg mx-auto">
+                Drag plasma tethers from <span class="text-cyan-300 font-semibold">Elements</span> to both their
+                <span class="text-amber-300 font-semibold">Symbols</span> and <span
+                    class="text-emerald-300 font-semibold">Properties</span> to unlock Scratch-Card Lab Badges!
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4 text-left">
+                <div class="p-3 rounded-xl bg-slate-900/90 border border-cyan-500/35">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-mono-tech font-bold text-cyan-400 uppercase">Level
+                            01</span>
+                        <span
+                            class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">Untimed</span>
+                    </div>
+                    <div class="font-bold text-white text-xs sm:text-sm mb-0.5">Training Lab</div>
+                    <p class="text-[11px] text-slate-400 leading-snug">4 elements • Unlocks <span
+                            class="text-cyan-300">Valence Initiate</span> badge.</p>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-900/90 border border-amber-500/35">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-mono-tech font-bold text-amber-400 uppercase">Level
+                            02</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-semibold">45s
+                            + Ions</span>
+                    </div>
+                    <div class="font-bold text-white text-xs sm:text-sm mb-0.5">Accelerated Reactor</div>
+                    <p class="text-[11px] text-slate-400 leading-snug">5 elements • Unlocks <span
+                            class="text-amber-300">Ion Navigator</span> badge.</p>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-900/90 border border-fuchsia-500/45">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[11px] font-mono-tech font-bold text-fuchsia-400 uppercase">Level
+                            03</span>
+                        <span
+                            class="text-[10px] px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300 font-semibold">50s
+                            + Gamma</span>
+                    </div>
+                    <div class="font-bold text-white text-xs sm:text-sm mb-0.5">Fusion Overdrive</div>
+                    <p class="text-[11px] text-slate-400 leading-snug">6 elements • Unlocks <span
+                            class="text-fuchsia-300">Quantum Alchemist</span> badge.</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <button id="btn-start-l1"
+                    class="px-4 py-2.5 rounded-xl btn-primary font-bold text-slate-950 text-xs sm:text-sm cursor-pointer">
+                    Start Level 1
+                </button>
+                <button id="btn-start-l2"
+                    class="px-3.5 py-2.5 rounded-xl btn-secondary font-semibold text-amber-300 text-xs sm:text-sm cursor-pointer">
+                    Level 2: Reactor
+                </button>
+                <button id="btn-start-l3"
+                    class="px-3.5 py-2.5 rounded-xl btn-secondary font-semibold text-fuchsia-300 border-fuchsia-500/40 text-xs sm:text-sm cursor-pointer">
+                    Level 3: Overdrive
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Level Complete / Scratch-Card Badge Reward / Outcome Modal -->
+    <div id="modal-outcome"
+        class="hidden absolute inset-0 z-30 flex items-center justify-center p-3 bg-slate-950/80 backdrop-blur-sm">
+        <div class="glass-panel max-w-md w-full rounded-2xl p-5 text-center">
+            <div id="outcome-badge"
+                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-mono-tech font-bold uppercase tracking-wider mb-1.5">
+                Synthesis Complete
+            </div>
+            <h2 id="outcome-title" class="text-xl sm:text-2xl font-extrabold text-white mb-1">
+                Training Lab Cleared!
+            </h2>
+            <p id="outcome-desc" class="text-xs text-slate-300 mb-3">
+                All elements successfully bonded.
+            </p>
+
+            <!-- Interactive Scratch-Card Achievement Badge Container -->
+            <div id="scratch-card-section" class="mb-3.5">
+                <div
+                    class="flex items-center justify-between text-[10px] font-mono-tech uppercase tracking-wider text-amber-300 mb-1 px-1">
+                    <span>Scratch Foil to Reveal Achievement Badge</span>
+                    <span id="scratch-progress-label">0% Scratched</span>
+                </div>
+                <div
+                    class="relative w-full h-36 rounded-xl overflow-hidden border-2 border-amber-400/50 shadow-lg bg-slate-900">
+                    <canvas id="badge-reveal-canvas" class="absolute inset-0 w-full h-full"></canvas>
+                    <canvas id="scratch-foil-canvas"
+                        class="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+                </div>
+            </div>
+
+            <!-- Telemetry Summary -->
+            <div class="grid grid-cols-3 gap-2 mb-4">
+                <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-800">
+                    <div class="text-[10px] text-slate-400 uppercase font-semibold">Score</div>
+                    <div id="outcome-score" class="font-mono-tech font-extrabold text-base text-amber-300">0
+                    </div>
+                </div>
+                <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-800">
+                    <div class="text-[10px] text-slate-400 uppercase font-semibold">Accuracy</div>
+                    <div id="outcome-accuracy" class="font-mono-tech font-extrabold text-base text-cyan-300">
+                        100%</div>
+                </div>
+                <div class="p-2 rounded-xl bg-slate-900/90 border border-slate-800">
+                    <div class="text-[10px] text-slate-400 uppercase font-semibold">Rank</div>
+                    <div id="outcome-rank" class="font-mono-tech font-extrabold text-base text-emerald-400">S
+                    </div>
+                </div>
+            </div>
+
+            <div id="-actions" class="flex flex-wrap items-center justify-center gap-2"></div>
+        </div>
+    </div>
+</main>
+</div>
+
+<script src="script.js"></script>
 </body>
 
 </html>

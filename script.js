@@ -781,8 +781,8 @@
             const unlocked = state.user.unlockedBadges.includes(b.id);
             const row = document.createElement('div');
             row.className = `p-2.5 rounded-lg border ${unlocked
-                    ? 'bg-slate-900/95 border-amber-400/50 text-white'
-                    : 'bg-slate-950/70 border-slate-800 text-slate-500'
+                ? 'bg-slate-900/95 border-amber-400/50 text-white'
+                : 'bg-slate-950/70 border-slate-800 text-slate-500'
                 }`;
             row.innerHTML = `
         <div class="flex items-center justify-between">
